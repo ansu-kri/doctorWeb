@@ -15,6 +15,7 @@ const publicUser = (user) => ({
   specialization: user.specialization,
   qualifications: user.qualifications,
   experiences: user.experiences,
+  yearsExperience: user.yearsExperience,
   bio: user.bio,
   about: user.about,
   ticketPrice: user.ticketPrice,
@@ -124,7 +125,10 @@ const getMe = async (req, res) => {
 
 const updateMe = async (req, res) => {
   try {
-    const allowed = [
+    const doctorAccount = ["doctor", "doctors"].includes(req.user.role);
+    const allowed = doctorAccount
+      ? ["fullName", "phone", "gender"]
+      : [
       "fullName",
       "phone",
       "gender",

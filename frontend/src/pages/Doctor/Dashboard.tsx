@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import EmptyState from "../../components/ui/EmptyState";
@@ -28,7 +28,7 @@ const statusColors: Record<string, string> = {
 };
 
 const DoctorDashboard = () => {
-  const { date } = useParams<{ date?: string }>();
+  const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState<string>("");
 
   const {
@@ -47,27 +47,19 @@ const DoctorDashboard = () => {
     refetch: refetchAppointments,
   } = useGetDoctorAppointmentsQuery(
     {
-      date: date || undefined,
-      status: statusFilter || undefined,
+      upcoming: "true",
+      limit: 5,
     },
     { pollingInterval: 30000 }
   );
 
   const stats: DoctorStats | undefined = statsData?.data;
-  const appointments: Appointment[] = apptData?.data || [];
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const todays = appointments.filter(
-    (a) => new Date(a.appointmentDate).toDateString() === today.toDateString()
+  const todays: Appointment[] = (stats?.todaysAppointmentsList || []).filter(
+    (appointment) => !statusFilter || appointment.status === statusFilter
   );
-  const upcoming = appointments.filter(
-    (a) =>
-      ["pending", "confirmed"].includes(a.status) &&
-      new Date(a.appointmentDate) > today
-  );
+  const upcoming: Appointment[] = apptData?.data || [];
 
-  if (statsLoading) {
+  if (statsLoading && apptLoading) {
     return (
       <div className="grid gap-4 md:grid-cols-3">
         {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -211,9 +203,7 @@ const DoctorDashboard = () => {
               title="No appointments today"
               description="You have no appointments scheduled for today."
               actionLabel="Manage Availability"
-              onAction={() => {
-                window.location.href = "/doctor/availability";
-              }}
+              onAction={() => navigate("/doctor/availability")}
             />
           )}
 
@@ -264,7 +254,8 @@ const DoctorDashboard = () => {
             </Link>
           </div>
 
-          {upcoming.length === 0 && (
+          {apptLoading && <Skeleton className="h-40" />}
+          {upcoming.length === 0 && !apptLoading && (
             <EmptyState
               title="No upcoming appointments"
               description="Your upcoming appointments will appear here."
@@ -293,6 +284,45 @@ const DoctorDashboard = () => {
           ))}
         </Card>
       </div>
+      <Card className="p-4 sm:p-6">
+        <div className="mb-4">
+          <h2 className="font-semibold">Recent patient activity</h2>
+          <p className="text-sm text-slate-500">Latest appointment activity on your schedule.</p>
+        </div>
+        {(stats?.recentAppointments || []).length === 0 ? (
+          <EmptyState
+            title="No recent activity"
+            description="New appointment activity will appear here."
+          />
+        ) : (
+          <div className="space-y-2">
+            {(stats?.recentAppointments || []).map((appointment) => (
+              <div
+                key={appointment._id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 p-3"
+              >
+                <div>
+                  <p className="font-medium">
+                    {appointment.user?.fullName || appointment.patientName || "Patient"}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    {appointment.createdAt
+                      ? formatDate(appointment.createdAt)
+                      : formatDate(appointment.appointmentDate)}
+                    {" · "}
+                    {appointment.timeSlot}
+                  </p>
+                </div>
+                <span
+                  className={`rounded-full border px-3 py-1 text-xs font-medium ${statusColors[appointment.status] || "bg-slate-50 text-slate-500 border-slate-100"}`}
+                >
+                  {appointment.status}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
     </div>
   );
 };

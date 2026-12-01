@@ -2,7 +2,7 @@ const User = require("../Model/user");
 const Booking = require("../Model/BookingSchema");
 const Review = require("../Model/ReviewSchema");
 const { publicUser } = require("./auth.controllers");
-const { generateSlotsForDate, startOfDay } = require("../utils/slots");
+const { generateSlotsForDate, startOfDay, isValidDateOnly } = require("../utils/slots");
 
 const doctorFilter = { role: { $in: ["doctor", "doctors"] }, isApproved: { $ne: "cancelled" }, isActive: { $ne: false } };
 
@@ -36,7 +36,7 @@ const getAlldoctors = async (req, res) => {
     }
 
     const doctors = await User.find(query)
-      .select("-password -profilePicPublicId")
+      .select("-password -profilePicPublicId -medicalHistory -unavailableDates")
       .sort({ averageRating: -1 });
     res.status(200).json({ success: true, count: doctors.length, data: doctors });
   } catch (error) {
@@ -49,7 +49,7 @@ const getDoctorById = async (req, res) => {
     const doctor = await User.findOne({
       _id: req.params.id,
       role: { $in: ["doctor", "doctors"] },
-    }).select("-password -profilePicPublicId");
+    }).select("-password -profilePicPublicId -medicalHistory -unavailableDates");
 
     if (!doctor) {
       return res.status(404).json({ message: "Doctor not found" });
@@ -59,7 +59,9 @@ const getDoctorById = async (req, res) => {
       .populate("user", "fullName profilePic")
       .sort({ createdAt: -1 });
 
-    res.status(200).json({ success: true, data: { ...publicUser(doctor), reviews } });
+    const doctorData = publicUser(doctor);
+    delete doctorData.medicalHistory;
+    res.status(200).json({ success: true, data: { ...doctorData, reviews } });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -69,6 +71,9 @@ const getAvailability = async (req, res) => {
   try {
     const { date } = req.query;
     if (!date) return res.status(400).json({ message: "Date is required" });
+    if (!isValidDateOnly(date)) {
+      return res.status(400).json({ message: "Invalid date" });
+    }
 
     const doctor = await User.findOne({
       _id: req.params.id,
@@ -79,6 +84,14 @@ const getAvailability = async (req, res) => {
     const requested = startOfDay(date);
     const today = startOfDay(new Date());
     if (requested < today) {
+      return res.status(200).json({ success: true, data: [] });
+    }
+    if (
+      !doctor.isAvailable ||
+      (doctor.unavailableDates || []).some(
+        (unavailableDate) => startOfDay(unavailableDate).getTime() === requested.getTime()
+      )
+    ) {
       return res.status(200).json({ success: true, data: [] });
     }
 
@@ -93,7 +106,13 @@ const getAvailability = async (req, res) => {
     }).select("timeSlot");
 
     const taken = new Set(booked.map((b) => b.timeSlot));
-    const open = allSlots.filter((slot) => !taken.has(slot));
+    const now = new Date();
+    const open = allSlots.filter((slot) => {
+      const [hours, minutes] = slot.split(":").map(Number);
+      const slotDate = new Date(requested);
+      slotDate.setHours(hours, minutes, 0, 0);
+      return slotDate > now && !taken.has(slot);
+    });
 
     res.status(200).json({ success: true, data: open });
   } catch (error) {

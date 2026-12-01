@@ -28,11 +28,13 @@ const bookingSchema = new mongoose.Schema(
       enum: ["pending", "confirmed", "completed", "cancelled"],
       default: "pending",
     },
+    bookingSlotKey: { type: String, select: false },
     isPaid: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
 
 bookingSchema.index({ doctor: 1, appointmentDate: 1, timeSlot: 1 });
+bookingSchema.index({ bookingSlotKey: 1 }, { unique: true, sparse: true });
 
 module.exports = mongoose.model("Booking", bookingSchema);

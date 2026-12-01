@@ -32,6 +32,7 @@ const navigationGroups: { label: string; items: NavigationItem[] }[] = [
       { label: "Dashboard", to: "/doctor/dashboard", icon: FiGrid },
       { label: "Appointments", to: "/doctor/appointments", icon: FiCalendar },
       { label: "Patients", to: "/doctor/patients", icon: FiUsers },
+      { label: "Notifications", to: "/doctor/notifications", icon: FiBell },
     ],
   },
   {
@@ -56,8 +57,18 @@ const DoctorLayout = () => {
   const [profileOpen, setProfileOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const token = getToken();
-  const { data, isLoading, isError } = useGetMeQuery(undefined, { skip: !token });
+  const { data, isLoading, isError, error } = useGetMeQuery(undefined, { skip: !token });
   const [logout, { isLoading: loggingOut }] = useLogoutMutation();
+  const authExpired =
+    isError &&
+    typeof error === "object" &&
+    error !== null &&
+    "status" in error &&
+    error.status === 401;
+
+  useEffect(() => {
+    if (authExpired) clearSession();
+  }, [authExpired]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -113,6 +124,16 @@ const DoctorLayout = () => {
   }
 
   const userRole = String(data?.data.role ?? "");
+  if (authExpired) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: `${location.pathname}${location.search}` }}
+      />
+    );
+  }
+
   if (isError || (userRole !== "doctor" && userRole !== "doctors")) {
     return <Navigate to="/unauthorized" replace />;
   }

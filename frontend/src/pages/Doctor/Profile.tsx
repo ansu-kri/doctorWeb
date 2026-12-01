@@ -15,12 +15,14 @@ import { getToken, saveSession } from "../../utils/auth";
 
 interface ProfileForm {
   fullName: string;
+  email: string;
   phone: string;
   gender: string;
   bloodType: string;
   specialization: string;
   qualifications: string;
   experiences: string;
+  yearsExperience: string;
   bio: string;
   about: string;
   location: string;
@@ -33,12 +35,14 @@ const DoctorProfile = () => {
   const [updateDoctorProfile] = useUpdateDoctorProfileMutation();
   const [form, setForm] = useState<ProfileForm>({
     fullName: "",
+    email: "",
     phone: "",
     gender: "other",
     bloodType: "",
     specialization: "",
     qualifications: "",
     experiences: "",
+    yearsExperience: "",
     bio: "",
     about: "",
     location: "",
@@ -52,12 +56,15 @@ const DoctorProfile = () => {
     if (!user) return;
     setForm({
       fullName: user.fullName || "",
+      email: user.email || "",
       phone: user.phone || "",
       gender: user.gender || "other",
       bloodType: user.bloodType || "",
       specialization: user.specialization || "",
       qualifications: Array.isArray(user.qualifications) ? user.qualifications.join(", ") : "",
       experiences: Array.isArray(user.experiences) ? user.experiences.join(", ") : "",
+      yearsExperience:
+        typeof user.yearsExperience === "number" ? String(user.yearsExperience) : "",
       bio: typeof user.bio === "string" ? user.bio : "",
       about: typeof user.about === "string" ? user.about : "",
       location: typeof user.location === "string" ? user.location : "",
@@ -84,12 +91,14 @@ const DoctorProfile = () => {
     event.preventDefault();
     const formData = new FormData();
     formData.append("fullName", form.fullName);
+    formData.append("email", form.email);
     formData.append("phone", form.phone);
     formData.append("gender", form.gender);
     formData.append("bloodType", form.bloodType);
     formData.append("specialization", form.specialization);
     formData.append("qualifications", form.qualifications);
     formData.append("experiences", form.experiences);
+    formData.append("yearsExperience", form.yearsExperience);
     formData.append("bio", form.bio);
     formData.append("about", form.about);
     formData.append("location", form.location);
@@ -99,7 +108,8 @@ const DoctorProfile = () => {
     try {
       const result = await updateDoctorProfile(formData).unwrap();
       saveSession({ ...result.data, token: getToken() ?? undefined });
-      toast.success("Profile updated successfully");
+      if (result.warning) toast.warning(result.warning);
+      else toast.success("Profile updated successfully");
       refetch();
     } catch (error) {
       toast.error(getErrorMessage(error));
@@ -147,9 +157,11 @@ const DoctorProfile = () => {
           </Field>
           <Field label="Email address">
             <input
-              readOnly
-              className={`${inputClass} bg-slate-50 text-slate-500`}
-              value={user.email || ""}
+              type="email"
+              required
+              className={inputClass}
+              value={form.email}
+              onChange={(event) => setForm({ ...form, email: event.target.value })}
             />
           </Field>
           <div className="grid gap-5 sm:grid-cols-2">
@@ -225,6 +237,18 @@ const DoctorProfile = () => {
               className={inputClass}
               value={form.experiences}
               onChange={(event) => setForm({ ...form, experiences: event.target.value })}
+            />
+          </Field>
+          <Field label="Years of experience">
+            <input
+              type="number"
+              min="0"
+              step="1"
+              className={inputClass}
+              value={form.yearsExperience}
+              onChange={(event) =>
+                setForm({ ...form, yearsExperience: event.target.value })
+              }
             />
           </Field>
           <Field label="Biography">

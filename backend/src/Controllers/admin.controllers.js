@@ -6,6 +6,7 @@ const bcrypt = require("bcrypt");
 const { publicUser } = require("./auth.controllers");
 const { setProfileImage } = require("../services/profile-image");
 const { deleteFromCloudinary } = require("../Configs/cloudinary");
+const { createBookingSlotKey } = require("../utils/slots");
 
 const dashboard = async (req, res) => {
   try {
@@ -251,15 +252,41 @@ const updateAppointment = async (req, res) => {
     if (!["pending", "confirmed", "completed", "cancelled"].includes(status)) {
       return res.status(400).json({ message: "Invalid appointment status" });
     }
+    const current = await Booking.findById(req.params.id);
+    if (!current) return res.status(404).json({ message: "Appointment not found" });
+
+    const update = { $set: { status }, $unset: {} };
+    if (["pending", "confirmed"].includes(status)) {
+      const conflictingBooking = await Booking.exists({
+        _id: { $ne: current._id },
+        doctor: current.doctor,
+        appointmentDate: current.appointmentDate,
+        timeSlot: current.timeSlot,
+        status: { $in: ["pending", "confirmed"] },
+      });
+      if (conflictingBooking) {
+        return res.status(409).json({ message: "This time slot is already occupied" });
+      }
+      update.$set.bookingSlotKey = createBookingSlotKey(
+        current.doctor,
+        current.appointmentDate,
+        current.timeSlot
+      );
+    } else {
+      update.$unset.bookingSlotKey = "";
+    }
+
     const booking = await Booking.findByIdAndUpdate(
-      req.params.id,
-      { status },
+      current._id,
+      update,
       { new: true, runValidators: true }
     ).populate("doctor", "fullName specialization").populate("user", "fullName email");
     if (!booking) return res.status(404).json({ message: "Appointment not found" });
     res.status(200).json({ success: true, data: booking });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(error.code === 11000 ? 409 : 500).json({
+      message: error.code === 11000 ? "This time slot is already occupied" : error.message,
+    });
   }
 };
 

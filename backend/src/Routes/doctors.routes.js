@@ -7,6 +7,7 @@ const {
   getDoctorStats,
   getDoctorAppointments,
   getDoctorPatients,
+  getDoctorPatient,
   getDoctorAvailability,
   updateDoctorAvailability,
   updateDoctorProfile,
@@ -18,25 +19,25 @@ router.get("/doctors", getAlldoctors);
 router.get("/doctors/:id", getDoctorById);
 router.get("/doctors/:id/availability", getAvailability);
 router.post("/doctors/:id/reviews", protect, addReview);
-router.get("/doctor/stats", protect, permit("doctor"), getDoctorStats);
+router.get("/doctor/stats", protect, permit("doctor", "doctors"), getDoctorStats);
 
-router.get("/doctor/appointments", protect, permit("doctor"), getDoctorAppointments);
+router.get("/doctor/appointments", protect, permit("doctor", "doctors"), getDoctorAppointments);
 
-router.get("/doctor/patients", protect, permit("doctor"), getDoctorPatients);
+router.get("/doctor/patients", protect, permit("doctor", "doctors"), getDoctorPatients);
+router.get("/doctor/patients/:id", protect, permit("doctor", "doctors"), getDoctorPatient);
 
-router.get("/doctor/availability", protect, permit("doctor"), getDoctorAvailability);
-
+router.get("/doctor/availability", protect, permit("doctor", "doctors"), getDoctorAvailability);
 router.patch(
   "/doctor/availability",
   protect,
-  permit("doctor"),
+  permit("doctor", "doctors"),
   updateDoctorAvailability
 );
 
 router.patch(
   "/doctor/profile",
   protect,
-  permit("doctor"),
+  permit("doctor", "doctors"),
   upload.single("profilePic"),
   validateImageContent,
   updateDoctorProfile

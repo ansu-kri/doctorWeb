@@ -30,6 +30,7 @@ export interface Doctor {
   hospital?: string;
   location?: string;
   ticketPrice?: number | string;
+  yearsExperience?: number;
   profilePic?: string;
   bio?: string;
   qualifications?: string[];
@@ -62,13 +63,15 @@ export interface Service {
 
 export interface Appointment {
   _id: string;
-  doctor?: { fullName: string };
+  doctor?: { _id?: string; fullName: string };
   appointmentDate: string;
   timeSlot: string;
   consultationType: string;
   status: string;
+  createdAt?: string;
   ticketPrice: number | string;
   patientName?: string;
+  phone?: string;
   user?: {
     _id: string;
     fullName: string;
@@ -106,6 +109,7 @@ export interface User {
   hospital?: string;
   location?: string;
   ticketPrice?: number | string;
+  yearsExperience?: number;
   qualifications?: string[];
   experiences?: string[];
   isAvailable?: boolean;
@@ -145,10 +149,12 @@ export interface DoctorStats {
   completedAppointments: number;
   cancelledAppointments: number;
   todaysAppointmentsList: Appointment[];
+  recentAppointments: Appointment[];
 }
 
 export interface DoctorAvailability {
   timeSlots: Array<{ day: string; startTime: string; endTime: string }>;
+  unavailableDates: string[];
   isAvailable: boolean;
   isApproved: string;
 }
@@ -163,6 +169,15 @@ export interface DoctorPatient {
   totalAppointments: number;
   statuses: string[];
   lastAppointment: string;
+}
+
+export interface DoctorPatientDetail extends DoctorPatient {
+  appointments: Array<{
+    appointmentDate: string;
+    timeSlot: string;
+    consultationType: string;
+    status: string;
+  }>;
 }
 
 export interface ContactForm {
@@ -197,6 +212,7 @@ export interface UpdateProfileRequest {
 export interface UpdateProfileResponse {
   success?: boolean;
   message?: string;
+  warning?: string;
   data: User;
 }
 
@@ -285,6 +301,10 @@ export const authApi = api.injectEndpoints({
         params: params as Record<string, string | number | undefined> | undefined,
       }),
       providesTags: ["Appointments"],
+    }),
+    getDoctorPatient: builder.query<{ data: DoctorPatientDetail }, string>({
+      query: (id) => `/api/doctor/patients/${id}`,
+      providesTags: (_result, _error, id) => [{ type: "Appointments", id }],
     }),
     getDoctorAvailability: builder.query<{ data: DoctorAvailability }, void>({
       query: () => "/api/doctor/availability",
@@ -480,6 +500,8 @@ export const {
   useGetDoctorStatsQuery,
   useGetDoctorAppointmentsQuery,
   useGetDoctorPatientsQuery,
+  useGetDoctorPatientQuery,
+  useLazyGetDoctorPatientQuery,
   useGetDoctorAvailabilityQuery,
   useUpdateDoctorAvailabilityMutation,
   useUpdateDoctorProfileMutation,

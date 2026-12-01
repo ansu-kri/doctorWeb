@@ -25,7 +25,13 @@ const AuthenticatedLayout = ({ roles }: AuthenticatedLayoutProps) => {
   // Check user role
   if (roles?.length && !roles.includes(String(user.role ?? ""))) {
     const redirectPath =
-      user.role === "admin" ? "/admin" : "/dashboard";
+      user.role === "admin"
+        ? "/admin"
+        : user.role === "doctor" || user.role === "doctors"
+          ? "/doctor/dashboard"
+          : user.role === "patient"
+            ? "/dashboard"
+            : "/unauthorized";
 
     return <Navigate to={redirectPath} replace />;
   }

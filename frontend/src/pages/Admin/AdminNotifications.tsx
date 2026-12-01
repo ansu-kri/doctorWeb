@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { useLocation } from "react-router-dom";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import Skeleton from "../../components/ui/Skeleton";
@@ -6,6 +7,8 @@ import { useGetNotificationsQuery, useMarkNotificationsReadMutation } from "../.
 import { formatDate } from "../../utils/assets";
 
 const AdminNotifications = () => {
+  const { pathname } = useLocation();
+  const audience = pathname.startsWith("/doctor") ? "Doctor Portal" : "Administration";
   const { data, isLoading, isError, refetch } = useGetNotificationsQuery();
   const [markRead, { isLoading: marking }] = useMarkNotificationsReadMutation();
   const notifications = data?.data || [];
@@ -22,7 +25,7 @@ const AdminNotifications = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><p className="text-sm font-semibold text-[#2563EB]">Administration</p><h1 className="mt-1 text-3xl font-semibold">Notifications</h1></div>
+        <div><p className="text-sm font-semibold text-[#2563EB]">{audience}</p><h1 className="mt-1 text-3xl font-semibold">Notifications</h1></div>
         <Button variant="outline" disabled={marking || notifications.every((item) => item.isRead)} onClick={markAllRead}>{marking ? "Updating…" : "Mark all read"}</Button>
       </div>
       {isLoading ? <Skeleton className="h-64" /> : isError ? (

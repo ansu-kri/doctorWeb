@@ -29,6 +29,7 @@ const DoctorPatients = React.lazy(() => import("../pages/Doctor/Patients"));
 const DoctorAvailability = React.lazy(() => import("../pages/Doctor/Availability"));
 const DoctorProfile = React.lazy(() => import("../pages/Doctor/Profile"));
 const DoctorSettings = React.lazy(() => import("../pages/Doctor/Settings"));
+const Notifications = React.lazy(() => import("../pages/Admin/AdminNotifications"));
 
 const withSuspense = (Component: React.ComponentType<{}> ) => (
   <Suspense fallback={<div className="py-20 text-center text-slate-500">Loading...</div>}>
@@ -60,14 +61,14 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    element: <AuthenticatedLayout />,
+    element: <AuthenticatedLayout roles={["patient"]} />,
     children: [
       { path: "dashboard", element: withSuspense(Profile) },
       { path: "profiles", element: <Navigate to="/dashboard" replace /> },
     ],
   },
   {
-    element: <AuthenticatedLayout roles={["patient", "doctor", "doctors"]} />,
+    element: <AuthenticatedLayout roles={["patient"]} />,
     children: [
       { path: "book", element: withSuspense(BookAppointment) },
       { path: "book/:id", element: withSuspense(BookAppointment) },
@@ -100,6 +101,10 @@ export const router = createBrowserRouter([
     {
       path: "profile",
       element: withSuspense(DoctorProfile),
+    },
+    {
+      path: "notifications",
+      element: withSuspense(Notifications),
     },
     {
       path: "settings",

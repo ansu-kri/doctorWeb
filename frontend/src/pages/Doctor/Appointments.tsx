@@ -8,6 +8,7 @@ import Field, { inputClass } from "../../components/ui/Field";
 import Modal from "../../components/ui/Modal";
 import Skeleton from "../../components/ui/Skeleton";
 import {
+  useGetAvailabilityQuery,
   useGetDoctorAppointmentsQuery,
   useUpdateAppointmentMutation,
   type Appointment,
@@ -21,6 +22,10 @@ const statusColors: Record<string, string> = {
   cancelled: "bg-red-50 text-red-700 border-red-100",
 };
 
+const dateInputValue = (value: string) => value.slice(0, 10);
+const localDateInputValue = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
 const DoctorAppointments = () => {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
@@ -28,8 +33,12 @@ const DoctorAppointments = () => {
   const [dateFilter, setDateFilter] = useState("");
   const [page, setPage] = useState(1);
   const [actionAppt, setActionAppt] = useState<Appointment | null>(null);
-  const [actionType, setActionType] = useState<"accept" | "reject" | "complete" | "cancel" | null>(null);
+  const [actionType, setActionType] = useState<
+    "accept" | "reject" | "complete" | "cancel" | "reschedule" | null
+  >(null);
   const [rejectionReason, setRejectionReason] = useState("");
+  const [rescheduleDate, setRescheduleDate] = useState("");
+  const [rescheduleTime, setRescheduleTime] = useState("");
 
   const {
     data: apptData,
@@ -47,7 +56,33 @@ const DoctorAppointments = () => {
     { pollingInterval: 30000 }
   );
 
-  const [updateAppointment] = useUpdateAppointmentMutation();
+  const [updateAppointment, { isLoading: isUpdating }] = useUpdateAppointmentMutation();
+  const doctorId = actionAppt?.doctor?._id || "";
+  const {
+    data: availableSlotsData,
+    isLoading: slotsLoading,
+    isError: slotsError,
+  } = useGetAvailabilityQuery(
+    { id: doctorId, date: rescheduleDate },
+    { skip: actionType !== "reschedule" || !doctorId || !rescheduleDate }
+  );
+  const availableSlots = availableSlotsData?.data || [];
+  const currentAppointmentTimeIsOpen = (() => {
+    if (
+      actionType !== "reschedule" ||
+      !actionAppt ||
+      dateInputValue(actionAppt.appointmentDate) !== rescheduleDate
+    ) {
+      return false;
+    }
+    const [hours, minutes] = actionAppt.timeSlot.split(":").map(Number);
+    const scheduledAt = new Date(actionAppt.appointmentDate);
+    scheduledAt.setHours(hours, minutes, 0, 0);
+    return scheduledAt > new Date();
+  })();
+  const rescheduleSlots = currentAppointmentTimeIsOpen
+    ? [...new Set([...availableSlots, actionAppt?.timeSlot || ""])]
+    : availableSlots;
 
   const appointments: Appointment[] = apptData?.data || [];
   const pagination = apptData?.pagination;
@@ -63,6 +98,8 @@ const DoctorAppointments = () => {
       setActionAppt(null);
       setActionType(null);
       setRejectionReason("");
+      setRescheduleDate("");
+      setRescheduleTime("");
       refetchAppointments();
     } catch (error: unknown) {
       const err = error as { data?: { message?: string } };
@@ -171,7 +208,7 @@ const DoctorAppointments = () => {
                 <p className="text-sm text-slate-400 mt-1">{item.notes}</p>
               )}
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <span
                 className={`rounded-full px-3 py-1 text-xs font-medium border ${statusColors[item.status] || "bg-slate-50 text-slate-500 border-slate-100"}`}
               >
@@ -197,6 +234,19 @@ const DoctorAppointments = () => {
                     Reject
                   </Button>
                 </>
+              )}
+              {item.status === "confirmed" && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setActionAppt(item);
+                    setActionType("reschedule");
+                    setRescheduleDate(dateInputValue(item.appointmentDate));
+                    setRescheduleTime(item.timeSlot);
+                  }}
+                >
+                  Reschedule
+                </Button>
               )}
               {item.status === "confirmed" && (
                 <Button
@@ -258,12 +308,16 @@ const DoctorAppointments = () => {
             ? "Reject Appointment"
             : actionType === "complete"
             ? "Mark as Completed"
-            : "Cancel Appointment"
+            : actionType === "reschedule"
+              ? "Reschedule Appointment"
+              : "Cancel Appointment"
         }
         onClose={() => {
           setActionAppt(null);
           setActionType(null);
           setRejectionReason("");
+          setRescheduleDate("");
+          setRescheduleTime("");
         }}
       >
         {actionAppt && actionType && (
@@ -278,7 +332,7 @@ const DoctorAppointments = () => {
             </p>
             {actionType === "reject" && (
               <div>
-                <Field label="Rejection reason (optional)">
+                <Field label="Rejection reason (required)">
                   <textarea
                     className={inputClass}
                     rows={3}
@@ -289,6 +343,48 @@ const DoctorAppointments = () => {
                 </Field>
               </div>
             )}
+            {actionType === "reschedule" && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="New date">
+                  <input
+                    type="date"
+                    min={localDateInputValue(new Date())}
+                    className={inputClass}
+                    value={rescheduleDate}
+                    onChange={(event) => {
+                      setRescheduleDate(event.target.value);
+                      setRescheduleTime("");
+                    }}
+                  />
+                </Field>
+                <Field label="Available time">
+                  <select
+                    className={inputClass}
+                    value={rescheduleTime}
+                    disabled={slotsLoading || slotsError || !rescheduleDate}
+                    onChange={(event) => setRescheduleTime(event.target.value)}
+                  >
+                    <option value="">
+                      {slotsLoading
+                        ? "Loading available times..."
+                        : slotsError
+                          ? "Unable to load times"
+                          : "Select a time"}
+                    </option>
+                    {rescheduleSlots.map((slot) => (
+                      <option key={slot} value={slot}>
+                        {slot}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                {slotsError && (
+                  <p className="text-sm text-red-600 sm:col-span-2">
+                    Unable to load available times. Try another date.
+                  </p>
+                )}
+              </div>
+            )}
             <div className="flex justify-end gap-2 pt-4">
               <Button
                 variant="outline"
@@ -296,6 +392,8 @@ const DoctorAppointments = () => {
                   setActionAppt(null);
                   setActionType(null);
                   setRejectionReason("");
+                  setRescheduleDate("");
+                  setRescheduleTime("");
                 }}
               >
                 Cancel
@@ -310,10 +408,44 @@ const DoctorAppointments = () => {
                     handleStatusChange(actionAppt, "completed");
                   } else if (actionType === "cancel") {
                     handleStatusChange(actionAppt, "cancelled");
+                  } else if (actionType === "reschedule") {
+                    updateAppointment({
+                      id: actionAppt._id,
+                      appointmentDate: rescheduleDate,
+                      timeSlot: rescheduleTime,
+                    })
+                      .unwrap()
+                      .then(() => {
+                        toast.success("Appointment rescheduled");
+                        setActionAppt(null);
+                        setActionType(null);
+                        setRescheduleDate("");
+                        setRescheduleTime("");
+                      })
+                      .catch((error: unknown) => {
+                        const err = error as { data?: { message?: string } };
+                        toast.error(err.data?.message || "Unable to reschedule appointment");
+                      });
                   }
                 }}
+                disabled={
+                  isUpdating ||
+                  (actionType === "reject" && rejectionReason.trim().length === 0) ||
+                  (actionType === "reschedule" &&
+                    (!rescheduleDate || !rescheduleTime || slotsLoading || slotsError))
+                }
               >
-                {actionType === "accept" ? "Accept" : actionType === "reject" ? "Reject" : actionType === "complete" ? "Mark Complete" : "Cancel"}
+                {isUpdating
+                  ? "Saving…"
+                  : actionType === "accept"
+                    ? "Accept"
+                    : actionType === "reject"
+                      ? "Reject"
+                      : actionType === "complete"
+                        ? "Mark Complete"
+                          : actionType === "reschedule"
+                            ? "Reschedule"
+                            : "Cancel"}
               </Button>
             </div>
           </div>

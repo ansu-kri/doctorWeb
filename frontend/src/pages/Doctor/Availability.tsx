@@ -29,10 +29,20 @@ const WEEKDAYS = [
   "Saturday",
 ];
 
+const timeToMinutes = (time: string) => {
+  const [hours, minutes] = time.split(":").map(Number);
+  return hours * 60 + minutes;
+};
+
+const dateInputValue = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
 const DoctorAvailability = () => {
   const [day, setDay] = useState("");
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
+  const [unavailableDate, setUnavailableDate] = useState("");
+  const [unavailableDates, setUnavailableDates] = useState<string[]>([]);
 
   const [timeSlots, setTimeSlots] = useState<
     Array<{ day: string; startTime: string; endTime: string }>
@@ -53,11 +63,18 @@ const DoctorAvailability = () => {
     useUpdateDoctorAvailabilityMutation();
 
   const availability: DoctorAvailability | undefined = availabilityData?.data;
+  const today = dateInputValue(new Date());
+  const orderedTimeSlots = [...timeSlots].sort(
+    (first, second) =>
+      WEEKDAYS.indexOf(first.day) - WEEKDAYS.indexOf(second.day) ||
+      first.startTime.localeCompare(second.startTime),
+  );
 
   // Sync local state when API data changes
   useEffect(() => {
     if (availability) {
       setTimeSlots(availability.timeSlots ?? []);
+      setUnavailableDates(availability.unavailableDates ?? []);
       setIsAvailable(availability.isAvailable ?? true);
     }
   }, [availability]);
@@ -70,27 +87,23 @@ const DoctorAvailability = () => {
     }
 
     // Convert time into total minutes
-    const [startHour = 0, startMinute = 0] = startTime.split(":").map(Number);
-    const [endHour = 0, endMinute = 0] = endTime.split(":").map(Number);
-
-    const startMinutes = startHour * 60 + startMinute;
-    const endMinutes = endHour * 60 + endMinute;
+    const startMinutes = timeToMinutes(startTime);
+    const endMinutes = timeToMinutes(endTime);
 
     if (startMinutes >= endMinutes) {
       toast.error("Start time must be before end time");
       return;
     }
 
-    // Prevent duplicate slots
-    const duplicate = timeSlots.some(
+    const overlaps = timeSlots.some(
       (slot) =>
         slot.day === day &&
-        slot.startTime === startTime &&
-        slot.endTime === endTime,
+        startMinutes < timeToMinutes(slot.endTime) &&
+        timeToMinutes(slot.startTime) < endMinutes,
     );
 
-    if (duplicate) {
-      toast.error("This time slot already exists");
+    if (overlaps) {
+      toast.error("Working time slots cannot overlap");
       return;
     }
 
@@ -113,11 +126,29 @@ const DoctorAvailability = () => {
     setIsAvailable((prev) => !prev);
   };
 
+  const handleAddUnavailableDate = () => {
+    if (!unavailableDate) {
+      toast.error("Select a date to mark unavailable");
+      return;
+    }
+    if (unavailableDate < today) {
+      toast.error("Unavailable dates cannot be in the past");
+      return;
+    }
+    if (unavailableDates.includes(unavailableDate)) {
+      toast.error("That date is already marked unavailable");
+      return;
+    }
+    setUnavailableDates((dates) => [...dates, unavailableDate].sort());
+    setUnavailableDate("");
+  };
+
   // Save availability
   const handleSave = async () => {
     try {
       await updateAvailability({
         timeSlots,
+        unavailableDates,
         isAvailable,
       }).unwrap();
 
@@ -280,7 +311,7 @@ const DoctorAvailability = () => {
           )}
 
           {/* Time Slot List */}
-          {timeSlots.map((slot, index) => (
+          {orderedTimeSlots.map((slot, index) => (
             <div
               key={`${slot.day}-${slot.startTime}-${index}`}
               className="flex items-center justify-between rounded-xl border border-slate-100 p-3 mb-2"
@@ -298,6 +329,50 @@ const DoctorAvailability = () => {
               </Button>
             </div>
           ))}
+
+          <div className="mt-8 border-t border-slate-100 pt-6">
+            <h3 className="font-semibold text-slate-900">Unavailable dates</h3>
+            <p className="mt-1 text-sm text-slate-500">
+              Block individual dates without changing your weekly working hours.
+            </p>
+            <div className="mt-4 flex flex-wrap items-end gap-3">
+              <Field label="Date">
+                <input
+                  type="date"
+                  min={today}
+                  className={inputClass}
+                  value={unavailableDate}
+                  onChange={(event) => setUnavailableDate(event.target.value)}
+                />
+              </Field>
+              <Button variant="outline" onClick={handleAddUnavailableDate}>
+                Add unavailable date
+              </Button>
+            </div>
+            {unavailableDates.length > 0 ? (
+              <div className="mt-3 space-y-2">
+                {unavailableDates.map((date) => (
+                  <div
+                    key={date}
+                    className="flex items-center justify-between rounded-xl border border-slate-100 p-3"
+                  >
+                    <span className="text-sm font-medium">{date}</span>
+                    <Button
+                      variant="danger"
+                      onClick={() =>
+                        setUnavailableDates((dates) => dates.filter((item) => item !== date))
+                      }
+                      aria-label={`Remove unavailable date ${date}`}
+                    >
+                      <FiTrash2 size={16} />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-3 text-sm text-slate-500">No dates are blocked.</p>
+            )}
+          </div>
         </Card>
 
         {/* Status Card */}

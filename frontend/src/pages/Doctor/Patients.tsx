@@ -4,7 +4,9 @@ import Card from "../../components/ui/Card";
 import EmptyState from "../../components/ui/EmptyState";
 import Field, { inputClass } from "../../components/ui/Field";
 import Skeleton from "../../components/ui/Skeleton";
+import Modal from "../../components/ui/Modal";
 import {
+  useLazyGetDoctorPatientQuery,
   useGetDoctorPatientsQuery,
   type DoctorPatient,
 } from "../../app/auth/authApi";
@@ -13,6 +15,7 @@ import { formatDate } from "../../utils/assets";
 const DoctorPatients = () => {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
 
   const {
     data: patientsData,
@@ -30,6 +33,10 @@ const DoctorPatients = () => {
 
   const patients: DoctorPatient[] = patientsData?.data || [];
   const pagination = patientsData?.pagination;
+  const [
+    loadPatient,
+    { data: patientDetail, isFetching: detailLoading, isError: detailError },
+  ] = useLazyGetDoctorPatientQuery();
 
   if (patientsLoading) {
     return (
@@ -105,7 +112,13 @@ const DoctorPatients = () => {
                   <td className="p-3">{patient.totalAppointments}</td>
                   <td className="p-3">{formatDate(patient.lastAppointment)}</td>
                   <td className="p-3 text-right">
-                    <Button variant="outline">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setSelectedPatientId(patient._id);
+                        void loadPatient(patient._id);
+                      }}
+                    >
                       View Details
                     </Button>
                   </td>
@@ -139,6 +152,54 @@ const DoctorPatients = () => {
           </div>
         )}
       </Card>
+      <Modal
+        open={selectedPatientId !== null}
+        title={patientDetail?.data.fullName || "Patient details"}
+        onClose={() => setSelectedPatientId(null)}
+      >
+        {detailLoading ? (
+          <Skeleton className="h-40" />
+        ) : detailError || !patientDetail ? (
+          <div className="space-y-3">
+            <p className="text-sm text-red-600">
+              Unable to load this patient's appointment history.
+            </p>
+            <Button
+              variant="outline"
+              onClick={() => {
+                if (selectedPatientId) void loadPatient(selectedPatientId);
+              }}
+            >
+              Retry
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="text-sm text-slate-600">
+              <p>{patientDetail.data.email}</p>
+              <p>{patientDetail.data.phone || "No phone on file"}</p>
+            </div>
+            <h2 className="font-semibold text-slate-900">Appointment history</h2>
+            {patientDetail.data.appointments.length === 0 ? (
+              <p className="text-sm text-slate-500">No appointment history.</p>
+            ) : (
+              <div className="max-h-72 space-y-2 overflow-y-auto">
+                {patientDetail.data.appointments.map((appointment, index) => (
+                  <div
+                    key={`${appointment.appointmentDate}-${appointment.timeSlot}-${index}`}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-slate-100 p-3 text-sm"
+                  >
+                    <span>
+                      {formatDate(appointment.appointmentDate)} · {appointment.timeSlot}
+                    </span>
+                    <span className="capitalize text-slate-600">{appointment.status}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 };

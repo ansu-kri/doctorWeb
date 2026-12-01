@@ -65,6 +65,43 @@ body {
   overflow-x: hidden;
 }
 
+.doctor-shell {
+  min-height: 100vh;
+}
+
+.doctor-sidebar {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  width: 260px;
+  height: 100vh;
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  z-index: 70;
+  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-width: thin;
+}
+
+.doctor-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.doctor-sidebar::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #cbd5e1;
+}
+
+.doctor-main-panel {
+  min-height: 100vh;
+}
+
+.doctor-main-scroll {
+  overflow-x: hidden;
+}
+
 @media (min-width: 1024px) {
   .admin-sidebar-collapsed {
     width: 76px;
@@ -87,6 +124,33 @@ body {
   }
 
   .admin-main-scroll {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  .doctor-sidebar-collapsed {
+    width: 76px;
+  }
+
+  .doctor-shell {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .doctor-main-panel {
+    display: flex;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .doctor-main-scroll {
     min-height: 0;
     flex: 1;
     overflow-y: auto;

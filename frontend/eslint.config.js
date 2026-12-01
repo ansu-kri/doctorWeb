@@ -1,4 +1,5 @@
 import js from '@eslint/js'
+import babelParser from '@babel/eslint-parser'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
@@ -24,6 +25,27 @@ export default defineConfig([
     },
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+    },
+  },
+  {
+    files: ['**/*.{ts,tsx}'],
+    languageOptions: {
+      parser: babelParser,
+      parserOptions: {
+        requireConfigFile: false,
+        babelOptions: {
+          babelrc: false,
+          configFile: false,
+          parserOpts: {
+            plugins: ['typescript', 'jsx'],
+          },
+        },
+      },
+    },
+    rules: {
+      'no-undef': 'off',
+      'no-redeclare': 'off',
+      'no-import-assign': 'off',
     },
   },
 ])
