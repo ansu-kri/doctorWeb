@@ -6,6 +6,12 @@ const UserSchema = new mongoose.Schema(
     password: { type: String, required: true },
     fullName: { type: String, required: true, trim: true },
     phone: { type: String, default: "" },
+    dateOfBirth: { type: Date, default: null },
+    address: { type: String, default: "" },
+    emergencyContact: {
+      name: { type: String, default: "" },
+      phone: { type: String, default: "" },
+    },
     profilePic: { type: String, default: "" },
     profilePicPublicId: { type: String, default: "" },
     role: {

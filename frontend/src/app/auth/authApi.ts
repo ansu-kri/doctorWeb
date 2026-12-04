@@ -12,6 +12,8 @@ export interface PaginationParams extends Record<
   page?: number;
   limit?: number;
   search?: string;
+  status?: string;
+  category?: string;
 }
 
 export interface PaginationInfo {
@@ -63,7 +65,14 @@ export interface Service {
 
 export interface Appointment {
   _id: string;
-  doctor?: { _id?: string; fullName: string };
+  doctor?: {
+    _id?: string;
+    fullName: string;
+    profilePic?: string;
+    specialization?: string;
+    location?: string;
+    hospital?: string;
+  };
   appointmentDate: string;
   timeSlot: string;
   consultationType: string;
@@ -99,6 +108,9 @@ export interface User {
   email?: string;
   role?: string;
   phone?: string;
+  dateOfBirth?: string;
+  address?: string;
+  emergencyContact?: { name: string; phone: string };
   profilePic?: string;
   profilePicPublicId?: string;
   bloodType?: string;
@@ -114,6 +126,7 @@ export interface User {
   experiences?: string[];
   isAvailable?: boolean;
   isActive?: boolean;
+  medicalHistory?: Array<{ title: string; date?: string; notes?: string }>;
 }
 
 interface AdminUserMutationResponse {
@@ -191,7 +204,6 @@ export interface SignupFormData {
   fullName: string;
   email: string;
   password: string;
-  role: string;
   gender: string;
   phone: string;
   [key: string]: string;
@@ -203,10 +215,25 @@ export interface LoginCredentials {
 }
 
 export interface UpdateProfileRequest {
-  fullName: string;
-  phone: string;
-  bloodType: string;
-  gender: string;
+  fullName?: string;
+  phone?: string;
+  bloodType?: string;
+  gender?: string;
+  dateOfBirth?: string;
+  address?: string;
+  emergencyContact?: { name: string; phone: string };
+}
+
+export interface PatientDashboard {
+  totals: {
+    total: number;
+    upcoming: number;
+    pending: number;
+    completed: number;
+    cancelled: number;
+  };
+  nextAppointment: Appointment | null;
+  recentAppointments: Appointment[];
 }
 
 export interface UpdateProfileResponse {
@@ -357,8 +384,18 @@ export const authApi = api.injectEndpoints({
     sendContact: builder.mutation<void, ContactForm>({
       query: (body) => ({ url: "/api/contact", method: "POST", body }),
     }),
-    getAppointments: builder.query<{ data: Appointment[] }, void>({
-      query: () => "/api/appointments",
+    getAppointments: builder.query<
+      { data: Appointment[]; pagination: PaginationInfo },
+      PaginationParams | void
+    >({
+      query: (params) => ({
+        url: "/api/appointments",
+        params: params as Record<string, string | number | undefined> | undefined,
+      }),
+      providesTags: ["Appointments"],
+    }),
+    getPatientDashboard: builder.query<{ data: PatientDashboard }, void>({
+      query: () => "/api/patient/dashboard",
       providesTags: ["Appointments"],
     }),
     createAppointment: builder.mutation<
@@ -510,6 +547,7 @@ export const {
   useGetPublicStatsQuery,
   useSendContactMutation,
   useGetAppointmentsQuery,
+  useGetPatientDashboardQuery,
   useCreateAppointmentMutation,
   useUpdateAppointmentMutation,
   useGetNotificationsQuery,

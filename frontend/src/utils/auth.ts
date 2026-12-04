@@ -18,7 +18,7 @@ export interface StoredUser {
 
 export const saveSession = (payload: SessionPayload) => {
   if (payload?.token) localStorage.setItem(TOKEN_KEY, payload.token);
-  const { token, ...user } = payload || {};
+  const { token: _token, ...user } = payload || {};
   localStorage.setItem(USER_KEY, JSON.stringify(user));
   window.dispatchEvent(new Event("medicare-auth"));
 };

@@ -5,19 +5,26 @@ const { publicUser } = require("./auth.controllers");
 const { generateSlotsForDate, startOfDay, isValidDateOnly } = require("../utils/slots");
 
 const doctorFilter = { role: { $in: ["doctor", "doctors"] }, isApproved: { $ne: "cancelled" }, isActive: { $ne: false } };
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const getAlldoctors = async (req, res) => {
   try {
     const { search, specialization, location, available } = req.query;
     const query = { ...doctorFilter };
 
+    for (const [name, value] of Object.entries({ search, specialization, location })) {
+      if (value !== undefined && (typeof value !== "string" || value.length > 100)) {
+        return res.status(400).json({ success: false, message: `${name} must be 100 characters or fewer` });
+      }
+    }
+
     if (specialization) {
-      query.specialization = new RegExp(specialization, "i");
+      query.specialization = new RegExp(escapeRegex(specialization), "i");
     }
     if (location) {
       query.$or = [
-        { location: new RegExp(location, "i") },
-        { hospital: new RegExp(location, "i") },
+        { location: new RegExp(escapeRegex(location), "i") },
+        { hospital: new RegExp(escapeRegex(location), "i") },
       ];
     }
     if (available === "true") query.isAvailable = true;
@@ -26,17 +33,17 @@ const getAlldoctors = async (req, res) => {
         ...(query.$and || []),
         {
           $or: [
-            { fullName: new RegExp(search, "i") },
-            { specialization: new RegExp(search, "i") },
-            { hospital: new RegExp(search, "i") },
-            { location: new RegExp(search, "i") },
+            { fullName: new RegExp(escapeRegex(search), "i") },
+            { specialization: new RegExp(escapeRegex(search), "i") },
+            { hospital: new RegExp(escapeRegex(search), "i") },
+            { location: new RegExp(escapeRegex(search), "i") },
           ],
         },
       ];
     }
 
     const doctors = await User.find(query)
-      .select("-password -profilePicPublicId -medicalHistory -unavailableDates")
+      .select("-password -profilePicPublicId -medicalHistory -unavailableDates -dateOfBirth -address -emergencyContact")
       .sort({ averageRating: -1 });
     res.status(200).json({ success: true, count: doctors.length, data: doctors });
   } catch (error) {
@@ -61,6 +68,9 @@ const getDoctorById = async (req, res) => {
 
     const doctorData = publicUser(doctor);
     delete doctorData.medicalHistory;
+    delete doctorData.dateOfBirth;
+    delete doctorData.address;
+    delete doctorData.emergencyContact;
     res.status(200).json({ success: true, data: { ...doctorData, reviews } });
   } catch (error) {
     res.status(500).json({ message: error.message });

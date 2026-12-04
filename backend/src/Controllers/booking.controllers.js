@@ -1,5 +1,6 @@
 const Booking = require("../Model/BookingSchema");
 const User = require("../Model/user");
+const mongoose = require("mongoose");
 const {
   generateSlotsForDate,
   startOfDay,
@@ -20,6 +21,21 @@ const isAppointmentCompleteEligible = (date, timeSlot) => {
   const completedAt = new Date(date);
   completedAt.setHours(hours, minutes + 30, 0, 0);
   return completedAt <= new Date();
+};
+
+const upcomingFilter = (userId, now = new Date()) => {
+  const today = startOfDay(now);
+  const currentTime = `${String(now.getHours()).padStart(2, "0")}:${String(
+    now.getMinutes()
+  ).padStart(2, "0")}`;
+  return {
+    user: userId,
+    status: { $in: ["pending", "confirmed"] },
+    $or: [
+      { appointmentDate: { $gt: today } },
+      { appointmentDate: today, timeSlot: { $gt: currentTime } },
+    ],
+  };
 };
 
 const isSlotOpen = async (doctor, date, timeSlot, ignoreId) => {
@@ -49,11 +65,28 @@ const isSlotOpen = async (doctor, date, timeSlot, ignoreId) => {
 
 const createAppointment = async (req, res) => {
   try {
-    const { doctorId, appointmentDate, timeSlot, consultationType, patientName, phone, notes } =
+    const { doctorId, appointmentDate, timeSlot, consultationType, phone, notes } =
       req.body;
+    const patientName = req.user.fullName;
 
     if (!doctorId || !appointmentDate || !timeSlot || !patientName || !phone) {
       return res.status(400).json({ message: "Missing required booking fields" });
+    }
+    if (!mongoose.Types.ObjectId.isValid(doctorId)) {
+      return res.status(400).json({ message: "Invalid doctor" });
+    }
+    if (
+      typeof phone !== "string" ||
+      phone.trim().length > 30 ||
+      (notes !== undefined && (typeof notes !== "string" || notes.length > 1000))
+    ) {
+      return res.status(400).json({ message: "Invalid patient contact details or booking note" });
+    }
+    if (
+      consultationType !== undefined &&
+      !["in-person", "online"].includes(consultationType)
+    ) {
+      return res.status(400).json({ message: "Invalid consultation type" });
     }
 
     const doctor = await User.findOne({ _id: doctorId, role: { $in: ["doctor", "doctors"] } });
@@ -90,10 +123,10 @@ const createAppointment = async (req, res) => {
       appointmentDate: requested,
       timeSlot,
       bookingSlotKey: createBookingSlotKey(doctor._id, requested, timeSlot),
-      consultationType: consultationType === "online" ? "online" : "in-person",
+      consultationType: consultationType || "in-person",
       patientName,
-      phone,
-      notes: notes || "",
+      phone: phone.trim(),
+      notes: notes?.trim() || "",
       status: "confirmed",
     });
 
@@ -132,15 +165,69 @@ const myAppointments = async (req, res) => {
         ? { doctor: req.user._id }
         : { user: req.user._id };
 
-    const items = await Booking.find(filter)
+    const page = Number(req.query.page || 1);
+    const limit = Number(req.query.limit || 20);
+    if (!Number.isInteger(page) || !Number.isInteger(limit) || page < 1 || limit < 1 || limit > 100) {
+      return res.status(400).json({ message: "Page must be positive and limit must be between 1 and 100" });
+    }
+    if (req.query.status !== undefined) {
+      const allowedStatuses = ["pending", "confirmed", "completed", "cancelled"];
+      if (typeof req.query.status !== "string" || !allowedStatuses.includes(req.query.status)) {
+        return res.status(400).json({ message: "Invalid appointment status filter" });
+      }
+      filter.status = req.query.status;
+    }
+    if (req.query.category !== undefined && req.query.category !== "upcoming") {
+      return res.status(400).json({ message: "Invalid appointment category filter" });
+    }
+
+    if (req.query.category === "upcoming") {
+      const upcomingQuery = upcomingFilter(req.user._id);
+      if (req.user.role === "doctor" || req.user.role === "doctors") {
+        delete upcomingQuery.user;
+        upcomingQuery.doctor = req.user._id;
+      }
+      const [items, total] = await Promise.all([
+        Booking.find(upcomingQuery)
+        .populate(
+          "doctor",
+          "fullName email phone profilePic specialization qualifications experiences yearsExperience bio about ticketPrice timeSlots location hospital averageRating totalRating"
+        )
+        .populate("user", "fullName email phone profilePic gender")
+        .sort({ appointmentDate: 1, timeSlot: 1 })
+        .skip((page - 1) * limit)
+        .limit(limit),
+        Booking.countDocuments(upcomingQuery),
+      ]);
+      return res.status(200).json({
+        success: true,
+        data: items,
+        pagination: { page, limit, total, pages: Math.ceil(total / limit) },
+      });
+    }
+
+    const [items, total] = await Promise.all([
+      Booking.find(filter)
       .populate(
         "doctor",
         "fullName email phone profilePic specialization qualifications experiences yearsExperience bio about ticketPrice timeSlots location hospital averageRating totalRating"
       )
       .populate("user", "fullName email phone profilePic gender")
-      .sort({ appointmentDate: 1, timeSlot: 1 });
+      .sort(
+        req.user.role === "patient"
+          ? { appointmentDate: -1, timeSlot: -1 }
+          : { appointmentDate: 1, timeSlot: 1 }
+      )
+      .skip((page - 1) * limit)
+      .limit(limit),
+      Booking.countDocuments(filter),
+    ]);
 
-    res.status(200).json({ success: true, data: items });
+    res.status(200).json({
+      success: true,
+      data: items,
+      pagination: { page, limit, total, pages: Math.ceil(total / limit) },
+    });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -148,6 +235,9 @@ const myAppointments = async (req, res) => {
 
 const updateAppointmentStatus = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: "Invalid appointment" });
+    }
     const booking = await Booking.findById(req.params.id);
     if (!booking) return res.status(404).json({ message: "Appointment not found" });
 
@@ -179,6 +269,9 @@ const updateAppointmentStatus = async (req, res) => {
       const doctor = await User.findById(booking.doctor);
       if (!doctor) {
         return res.status(409).json({ message: "This doctor is no longer available" });
+      }
+      if (!isFutureAppointment(booking.appointmentDate, booking.timeSlot)) {
+        return res.status(400).json({ message: "Past appointments cannot be rescheduled" });
       }
       const requested = startOfDay(appointmentDate);
       if (!isFutureAppointment(requested, timeSlot)) {
@@ -285,4 +378,47 @@ const updateAppointmentStatus = async (req, res) => {
   }
 };
 
-module.exports = { createAppointment, myAppointments, updateAppointmentStatus };
+const patientDashboard = async (req, res) => {
+  try {
+    const patientId = req.user._id;
+    const [total, pending, completed, cancelled, upcoming, nextAppointment, recentAppointments] =
+      await Promise.all([
+        Booking.countDocuments({ user: patientId }),
+        Booking.countDocuments({ user: patientId, status: "pending" }),
+        Booking.countDocuments({ user: patientId, status: "completed" }),
+        Booking.countDocuments({ user: patientId, status: "cancelled" }),
+        Booking.countDocuments(upcomingFilter(patientId)),
+        Booking.findOne(upcomingFilter(patientId))
+          .sort({ appointmentDate: 1, timeSlot: 1 })
+          .populate(
+            "doctor",
+            "fullName profilePic specialization ticketPrice location hospital"
+          ),
+        Booking.find({ user: patientId })
+          .sort({ updatedAt: -1 })
+          .limit(5)
+          .populate(
+            "doctor",
+            "fullName profilePic specialization ticketPrice location hospital"
+          ),
+      ]);
+
+    res.status(200).json({
+      success: true,
+      data: {
+        totals: { total, upcoming, pending, completed, cancelled },
+        nextAppointment: nextAppointment || null,
+        recentAppointments,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+module.exports = {
+  createAppointment,
+  myAppointments,
+  updateAppointmentStatus,
+  patientDashboard,
+};

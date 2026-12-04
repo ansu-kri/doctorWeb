@@ -2,6 +2,7 @@ const User = require("../Model/user");
 const generateToken = require("../Configs/utils");
 const bcrypt = require("bcrypt");
 const { setProfileImage, removeProfileImage } = require("../services/profile-image");
+const { isValidDateOnly } = require("../utils/slots");
 
 const publicUser = (user) => ({
   _id: user._id,
@@ -11,6 +12,9 @@ const publicUser = (user) => ({
   profilePic: user.profilePic,
   gender: user.gender,
   phone: user.phone,
+  dateOfBirth: user.dateOfBirth,
+  address: user.address,
+  emergencyContact: user.emergencyContact,
   bloodType: user.bloodType,
   specialization: user.specialization,
   qualifications: user.qualifications,
@@ -31,27 +35,48 @@ const publicUser = (user) => ({
 
 const signup = async (req, res) => {
   try {
-    const { fullName, email, password, role, gender, phone = "", bloodType = "" } = req.body;
+    const { fullName, email, password, gender, phone = "", bloodType = "" } = req.body;
 
-    if (!fullName || !email || !password || !gender) {
+    if (
+      typeof fullName !== "string" ||
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      typeof gender !== "string" ||
+      !fullName.trim() ||
+      !email ||
+      !password ||
+      !gender
+    ) {
       return res.status(400).json({ message: "All required fields must be provided" });
     }
 
-    const allowedRoles = ["patient", "doctor", "doctors"];
-    const safeRole = allowedRoles.includes(role)
-      ? (role === "doctors" ? "doctor" : role)
-      : "patient";
+    if (typeof fullName !== "string" || fullName.trim().length > 100) {
+      return res.status(400).json({ message: "Name must be 100 characters or fewer" });
+    }
+
+    if (
+      typeof phone !== "string" ||
+      typeof bloodType !== "string" ||
+      phone.length > 30 ||
+      bloodType.length > 20 ||
+      !["male", "female", "other"].includes(gender)
+    ) {
+      return res.status(400).json({ message: "Invalid profile details" });
+    }
+
+    const safeRole = "patient";
 
     if (password.length < 6) {
       return res.status(400).json({ message: "Password must be at least 6 characters" });
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (!emailRegex.test(normalizedEmail)) {
       return res.status(400).json({ message: "Invalid email format" });
     }
 
-    const existingUser = await User.findOne({ email: email.toLowerCase() });
+    const existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {
       return res.status(400).json({ message: "Email already exists" });
     }
@@ -59,8 +84,8 @@ const signup = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const newUser = new User({
-      fullName,
-      email: email.toLowerCase(),
+      fullName: fullName.trim(),
+      email: normalizedEmail,
       password: hashedPassword,
       role: safeRole,
       gender,
@@ -68,7 +93,7 @@ const signup = async (req, res) => {
       bloodType,
       profilePic: "",
       profilePicPublicId: "",
-      isApproved: safeRole === "doctor" ? "pending" : "approved",
+      isApproved: "approved",
     });
 
     if (req.file) await setProfileImage(newUser, req.file);
@@ -89,11 +114,11 @@ const signup = async (req, res) => {
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
-    if (!email || !password) {
+    if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
       return res.status(400).json({ message: "All fields are required" });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const user = await User.findOne({ email: email.trim().toLowerCase() });
     if (!user) return res.status(400).json({ message: "Invalid credentials" });
     if (user.isActive === false) return res.status(403).json({ message: "Account is inactive" });
 
@@ -128,6 +153,17 @@ const updateMe = async (req, res) => {
     const doctorAccount = ["doctor", "doctors"].includes(req.user.role);
     const allowed = doctorAccount
       ? ["fullName", "phone", "gender"]
+      : req.user.role === "patient"
+        ? [
+            "fullName",
+            "phone",
+            "gender",
+            "bloodType",
+            "dateOfBirth",
+            "address",
+            "emergencyContact",
+            "medicalHistory",
+          ]
       : [
       "fullName",
       "phone",
@@ -150,6 +186,56 @@ const updateMe = async (req, res) => {
     allowed.forEach((key) => {
       if (req.body[key] !== undefined) updates[key] = req.body[key];
     });
+
+    if (updates.fullName !== undefined) {
+      if (typeof updates.fullName !== "string" || !updates.fullName.trim() || updates.fullName.trim().length > 100) {
+        return res.status(400).json({ message: "Name must be between 1 and 100 characters" });
+      }
+      updates.fullName = updates.fullName.trim();
+    }
+    if (updates.phone !== undefined && (typeof updates.phone !== "string" || updates.phone.length > 30)) {
+      return res.status(400).json({ message: "Phone must be 30 characters or fewer" });
+    }
+    if (updates.bloodType !== undefined && (typeof updates.bloodType !== "string" || updates.bloodType.length > 20)) {
+      return res.status(400).json({ message: "Blood type must be 20 characters or fewer" });
+    }
+    if (updates.gender !== undefined && !["male", "female", "other", ""].includes(updates.gender)) {
+      return res.status(400).json({ message: "Invalid gender" });
+    }
+    if (updates.dateOfBirth !== undefined) {
+      if (updates.dateOfBirth === "" || updates.dateOfBirth === null) {
+        updates.dateOfBirth = null;
+      } else if (!isValidDateOnly(updates.dateOfBirth)) {
+        return res.status(400).json({ message: "Enter a valid date of birth" });
+      } else {
+        const date = new Date(`${updates.dateOfBirth}T00:00:00.000Z`);
+        if (date > new Date()) {
+          return res.status(400).json({ message: "Date of birth cannot be in the future" });
+        }
+        updates.dateOfBirth = date;
+      }
+    }
+    if (updates.address !== undefined && (typeof updates.address !== "string" || updates.address.length > 500)) {
+      return res.status(400).json({ message: "Address must be 500 characters or fewer" });
+    }
+    if (updates.emergencyContact !== undefined) {
+      const contact = updates.emergencyContact;
+      if (
+        !contact ||
+        typeof contact !== "object" ||
+        Array.isArray(contact) ||
+        typeof contact.name !== "string" ||
+        typeof contact.phone !== "string" ||
+        contact.name.length > 100 ||
+        contact.phone.length > 30
+      ) {
+        return res.status(400).json({ message: "Enter a valid emergency contact" });
+      }
+      updates.emergencyContact = {
+        name: contact.name.trim(),
+        phone: contact.phone.trim(),
+      };
+    }
 
     if (updates.ticketPrice !== undefined) {
       updates.ticketPrice = Number(updates.ticketPrice);

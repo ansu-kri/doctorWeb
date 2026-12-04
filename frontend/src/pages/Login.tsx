@@ -38,7 +38,17 @@ const LoginPage = () => {
       navigate("/doctor/dashboard");
     } else {
       const state = location.state as { from?: string } | null;
-      navigate(state?.from && state.from.startsWith("/book") ? state.from : "/dashboard");
+      const requestedPath = state?.from;
+      const safePath =
+        requestedPath?.startsWith("/") &&
+        !requestedPath.startsWith("//") &&
+        requestedPath !== "/admin" &&
+        !requestedPath.startsWith("/admin/") &&
+        requestedPath !== "/doctor" &&
+        !requestedPath.startsWith("/doctor/")
+          ? requestedPath
+          : "/dashboard";
+      navigate(safePath);
     }
   } catch (err: unknown) {
     const error = err as {

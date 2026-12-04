@@ -102,6 +102,44 @@ body {
   overflow-x: hidden;
 }
 
+.patient-shell {
+  min-height: 100vh;
+}
+
+.patient-sidebar {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  width: 260px;
+  height: 100vh;
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  transition: transform 200ms ease;
+  z-index: 70;
+  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-width: thin;
+}
+
+.patient-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.patient-sidebar::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #cbd5e1;
+}
+
+.patient-main-panel {
+  min-height: 100vh;
+}
+
+.patient-main-scroll {
+  overflow-x: hidden;
+}
+
 @media (min-width: 1024px) {
   .admin-sidebar-collapsed {
     width: 76px;
@@ -151,6 +189,29 @@ body {
   }
 
   .doctor-main-scroll {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  .patient-shell {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .patient-main-panel {
+    display: flex;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .patient-main-scroll {
     min-height: 0;
     flex: 1;
     overflow-y: auto;

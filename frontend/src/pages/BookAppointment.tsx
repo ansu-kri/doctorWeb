@@ -12,7 +12,7 @@ import {
   useGetDoctorQuery,
 } from "../app/auth/authApi";
 import { formatCurrency } from "../utils/assets";
-import { getStoredUser, getToken } from "../utils/auth";
+import { getStoredUser } from "../utils/auth";
 
 interface AppointmentForm {
   consultationType: string;
@@ -38,9 +38,6 @@ const BookAppointment = () => {
   const navigate = useNavigate();
   const user = getStoredUser();
 
-  if (!getToken()) {
-    navigate("/login");
-  }
   const [doctorId, setDoctorId] = useState(id || "");
   const [step, setStep] = useState(id ? 2 : 1);
   const [form, setForm] = useState<AppointmentForm>({
@@ -52,9 +49,14 @@ const BookAppointment = () => {
     notes: "",
   });
 
-  const { data: doctorsData } = useGetAlldoctorsQuery();
-  const { data: doctorData } = useGetDoctorQuery(doctorId, { skip: !doctorId });
-  const { data: slotsData, isFetching } = useGetAvailabilityQuery(
+  const { data: doctorsData, isLoading: doctorsLoading, isError: doctorsError } = useGetAlldoctorsQuery();
+  const {
+    data: doctorData,
+    isLoading: doctorLoading,
+    isError: doctorError,
+    refetch: refetchDoctor,
+  } = useGetDoctorQuery(doctorId, { skip: !doctorId });
+  const { currentData: slotsData, isFetching, isError: slotsError } = useGetAvailabilityQuery(
     { id: doctorId, date: form.appointmentDate },
     { skip: !doctorId || !form.appointmentDate },
   );
@@ -112,6 +114,7 @@ const BookAppointment = () => {
               <select
                 className={inputClass}
                 value={doctorId}
+                disabled={doctorsLoading || doctorsError}
                 onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                   setDoctorId(e.target.value)
                 }
@@ -124,14 +127,22 @@ const BookAppointment = () => {
                 ))}
               </select>
             </Field>
+            {doctorsLoading && <p className="text-sm text-slate-500">Loading doctors…</p>}
+            {doctorsError && <p className="text-sm text-red-600">Doctors could not be loaded. Return to Find doctors and try again.</p>}
             <Button disabled={!doctorId} onClick={() => setStep(2)}>
               Continue
             </Button>
           </div>
         )}
 
-        {step === 2 && !doctor && (
+        {step === 2 && doctorLoading && (
           <p className="text-slate-500">Loading doctor details…</p>
+        )}
+        {step === 2 && doctorError && (
+          <div className="space-y-3">
+            <p className="text-red-600">Doctor details could not be loaded. The doctor may no longer be available.</p>
+            <Button variant="outline" onClick={() => void refetchDoctor()}>Try again</Button>
+          </div>
         )}
 
         {step === 2 && doctor && (
@@ -175,6 +186,9 @@ const BookAppointment = () => {
                   Checking live availability…
                 </p>
               )}
+              {slotsError && (
+                <p className="mb-2 text-sm text-red-600">Availability could not be checked. Try selecting the date again.</p>
+              )}
               <div className="flex flex-wrap gap-2">
                 {slots.map((slot) => (
                   <button
@@ -217,10 +231,9 @@ const BookAppointment = () => {
                 required
                 className={inputClass}
                 value={form.patientName}
-                onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                  setForm({ ...form, patientName: e.target.value })
-                }
+                readOnly
               />
+              <span className="mt-1 block text-xs text-slate-500">Bookings are made for the signed-in patient.</span>
             </Field>
             <Field label="Phone">
               <input

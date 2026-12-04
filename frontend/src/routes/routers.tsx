@@ -2,7 +2,7 @@ import React, { Suspense } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import PublicLayout from "../layouts/Layouts";
 import AuthLayout from "../layouts/AuthLayout";
-import AuthenticatedLayout from "../layouts/AuthenticatedLayout";
+import PatientLayout from "../layouts/PatientLayout";
 import AdminLayout from "../layouts/AdminLayout";
 import DoctorLayout from "../layouts/DoctorLayout";
 
@@ -12,7 +12,11 @@ const Contact = React.lazy(() => import("../pages/Contact"));
 const Service = React.lazy(() => import("../pages/Services"));
 const Signup = React.lazy(() => import("../pages/Signup"));
 const Doctors = React.lazy(() => import("../pages/Doctors/Docters"));
-const Profile = React.lazy(() => import("../pages/User/Profile"));
+const PatientDashboard = React.lazy(() => import("../pages/Patient/Dashboard"));
+const PatientAppointments = React.lazy(() => import("../pages/Patient/Appointments"));
+const PatientProfile = React.lazy(() => import("../pages/Patient/Profile"));
+const PatientMedicalRecords = React.lazy(() => import("../pages/Patient/MedicalRecords"));
+const PatientNotifications = React.lazy(() => import("../pages/Patient/Notifications"));
 const DoctorDetails = React.lazy(() => import("../pages/Doctors/DoctorDetails"));
 const CheckoutSuccess = React.lazy(() => import("../pages/CheckoutSuccess"));
 const AdminSection = React.lazy(() => import("../pages/Admin/AdminProfile"));
@@ -33,7 +37,7 @@ const Notifications = React.lazy(() => import("../pages/Admin/AdminNotifications
 
 const withSuspense = (Component: React.ComponentType<{}> ) => (
   <Suspense fallback={<div className="py-20 text-center text-slate-500">Loading...</div>}>
-    <Component />
+    {React.createElement(Component)}
   </Suspense>
 );
 
@@ -61,15 +65,15 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    element: <AuthenticatedLayout roles={["patient"]} />,
+    element: <PatientLayout />,
     children: [
-      { path: "dashboard", element: withSuspense(Profile) },
-      { path: "profiles", element: <Navigate to="/dashboard" replace /> },
-    ],
-  },
-  {
-    element: <AuthenticatedLayout roles={["patient"]} />,
-    children: [
+      { path: "dashboard", element: withSuspense(PatientDashboard) },
+      { path: "appointments", element: withSuspense(PatientAppointments) },
+      { path: "medical-records", element: withSuspense(PatientMedicalRecords) },
+      { path: "notifications", element: withSuspense(PatientNotifications) },
+      { path: "profile", element: withSuspense(PatientProfile) },
+      { path: "settings", element: withSuspense(PatientProfile) },
+      { path: "profiles", element: <Navigate to="/profile" replace /> },
       { path: "book", element: withSuspense(BookAppointment) },
       { path: "book/:id", element: withSuspense(BookAppointment) },
     ],

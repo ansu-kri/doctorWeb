@@ -1,3 +1,5 @@
+import { clearSession } from "./auth";
+
 const API_URL =
   import.meta.env.VITE_API_URL ??
   (import.meta.env.DEV ? "http://localhost:5000" : "");
@@ -49,6 +51,7 @@ export const uploadFormDataWithProgress = <T,>(
         resolve(response as T);
         return;
       }
+      if (request.status === 401) clearSession();
       reject(new Error(response.message || "Image upload failed."));
     });
     request.addEventListener("error", () =>
