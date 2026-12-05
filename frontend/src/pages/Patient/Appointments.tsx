@@ -103,23 +103,17 @@ const AppointmentList = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-sm font-medium text-blue-700">Your care</p>
-        <h1 className="mt-1 text-3xl font-semibold text-slate-900">My appointments</h1>
-        <p className="mt-2 text-slate-500">Review appointment details and manage eligible visits.</p>
-      </div>
       <Card className="p-4 sm:p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter appointments">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter appointments">
             {["all", "upcoming", "pending", "confirmed", "completed", "cancelled"].map((item) => (
               <button
                 key={item}
                 type="button"
-                role="tab"
-                aria-selected={filter === item}
+                aria-pressed={filter === item}
                 onClick={() => selectFilter(item)}
-                className={`rounded-full px-3 py-2 text-sm capitalize ${
-                  filter === item ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                className={`rounded-xl px-3 py-2 text-sm capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                    filter === item ? "bg-[#1769d2] text-white" : "bg-slate-50 text-slate-600 hover:bg-slate-100"
                 }`}
               >
                 {item}
@@ -134,7 +128,7 @@ const AppointmentList = () => {
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search this page"
               aria-label="Search appointments on this page"
-              className="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 outline-none focus:border-blue-500"
+              className="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
           </label>
         </div>
@@ -157,7 +151,7 @@ const AppointmentList = () => {
           {visible.map((appointment) => {
             const active = ["pending", "confirmed"].includes(appointment.status) && isFuture(appointment);
             return (
-              <Card key={appointment._id} className="p-5">
+              <Card key={appointment._id} className="p-4 transition-colors hover:border-blue-100 sm:p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                   {appointment.doctor?.profilePic ? (
                     <img

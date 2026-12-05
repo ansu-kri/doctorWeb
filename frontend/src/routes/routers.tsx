@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import PublicLayout from "../layouts/Layouts";
 import AuthLayout from "../layouts/AuthLayout";
 import PatientLayout from "../layouts/PatientLayout";
+import PatientAwareDoctorLayout from "../layouts/PatientAwareDoctorLayout";
 import AdminLayout from "../layouts/AdminLayout";
 import DoctorLayout from "../layouts/DoctorLayout";
 
@@ -43,6 +44,14 @@ const withSuspense = (Component: React.ComponentType<{}> ) => (
 
 export const router = createBrowserRouter([
   {
+    path: "/doctors",
+    element: <PatientAwareDoctorLayout />,
+    children: [
+      { index: true, element: withSuspense(Doctors) },
+      { path: ":id", element: withSuspense(DoctorDetails) },
+    ],
+  },
+  {
     path: "/",
     element: <PublicLayout />,
     children: [
@@ -51,8 +60,6 @@ export const router = createBrowserRouter([
       { path: "contact", element: withSuspense(Contact) },
       { path: "service", element: <Navigate to="/services" replace /> },
       { path: "services", element: withSuspense(Service) },
-      { path: "doctors", element: withSuspense(Doctors) },
-      { path: "doctors/:id", element: withSuspense(DoctorDetails) },
       { path: "doctor/:id", element: withSuspense(DoctorDetails) },
       { path: "checkout-success", element: withSuspense(CheckoutSuccess) },
     ],

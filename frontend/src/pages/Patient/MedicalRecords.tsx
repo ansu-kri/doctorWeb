@@ -27,17 +27,12 @@ const PatientMedicalRecords = () => {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <p className="text-sm font-medium text-blue-700">Health information</p>
-        <h1 className="mt-1 text-3xl font-semibold text-slate-900">Medical records</h1>
-        <p className="mt-2 text-slate-500">Your appointment history and personal medical-history entries.</p>
-      </div>
-      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
+    <div className="space-y-5">
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
         Prescriptions, doctor-issued consultation notes, and medical document storage are not supported by the current backend. No clinical records are generated here.
       </div>
       <Card className="p-5 sm:p-6">
-        <h2 className="text-lg font-semibold">Appointment history</h2>
+        <h2 className="text-base font-semibold text-[#172a46]">Appointment history</h2>
         {appointments.length === 0 ? (
           <div className="mt-4"><EmptyState title="No appointment history" description="Your visits will be listed here." /></div>
         ) : (
@@ -60,7 +55,7 @@ const PatientMedicalRecords = () => {
         ) : null}
       </Card>
       <Card className="p-5 sm:p-6">
-        <h2 className="text-lg font-semibold">Personal medical history</h2>
+        <h2 className="text-base font-semibold text-[#172a46]">Personal medical history</h2>
         <p className="mt-1 text-sm text-slate-500">Entries saved to your patient profile.</p>
         {history.length === 0 ? (
           <div className="mt-4"><EmptyState title="No personal history entries" description="There are no medical-history entries saved on your profile." /></div>

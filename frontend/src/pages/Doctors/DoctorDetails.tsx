@@ -128,15 +128,18 @@ const DoctorDetails = () => {
         <Card className="p-6 lg:col-span-8">
           <div className="flex flex-col gap-6 sm:flex-row">
             <img
-              src={mediaUrl(doctor.profilePic ?? undefined) ?? fallback}
+              src={mediaUrl(doctor.profilePic ?? undefined) || fallback}
               alt={doctor.fullName}
-              className="h-44 w-44 rounded-2xl object-cover"
+              onError={(event) => {
+                event.currentTarget.src = fallback;
+              }}
+              className="h-44 w-full rounded-2xl bg-slate-50 object-cover object-top sm:w-44"
             />
             <div>
-              <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-[#2563EB]">
+              <span className="rounded-full bg-[#edf5ff] px-3 py-1 text-sm font-semibold text-[#1769d2]">
                 {doctor.specialization}
               </span>
-              <h1 className="mt-3 text-3xl font-semibold">{doctor.fullName}</h1>
+              <h2 className="mt-3 text-2xl font-semibold tracking-tight text-[#142744] sm:text-3xl">{doctor.fullName}</h2>
               <p className="mt-1 flex items-center gap-2 text-slate-600">
                 <FaStar className="text-amber-500" />
                 {doctor.averageRating || "New"} ({doctor.totalRating || 0} reviews)
@@ -148,12 +151,15 @@ const DoctorDetails = () => {
             </div>
           </div>
 
-          <div className="mt-8 flex gap-6 border-b">
+          <div className="mt-8 flex gap-6 border-b border-slate-100" role="tablist" aria-label="Doctor information">
             {["about", "reviews"].map((item) => (
               <button
                 key={item}
+                type="button"
+                role="tab"
+                aria-selected={tab === item}
                 onClick={() => setTab(item)}
-                className={`pb-3 capitalize ${tab === item ? "border-b-2 border-[#2563EB] font-semibold text-[#2563EB]" : "text-slate-500"}`}
+                className={`-mb-px border-b-2 pb-3 text-sm capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${tab === item ? "border-[#1769d2] font-semibold text-[#1769d2]" : "border-transparent text-slate-500 hover:text-slate-800"}`}
               >
                 {item}
               </button>
@@ -225,9 +231,9 @@ const DoctorDetails = () => {
           )}
         </Card>
 
-        <Card className="h-fit p-6 lg:col-span-4">
+        <Card className="h-fit border-blue-100 p-5 sm:p-6 lg:col-span-4">
           <p className="text-sm text-slate-500">Consultation fee</p>
-          <p className="text-3xl font-semibold text-[#2563EB]">
+          <p className="text-3xl font-semibold tracking-tight text-[#1769d2]">
             {formatCurrency(doctor.ticketPrice ?? 0)}
           </p>
           <p className="mt-4 text-sm font-medium">Weekly availability</p>

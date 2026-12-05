@@ -98,12 +98,7 @@ const PatientProfile = () => {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div>
-        <p className="text-sm font-medium text-blue-700">Account</p>
-        <h1 className="mt-1 text-3xl font-semibold text-slate-900">My profile</h1>
-        <p className="mt-2 text-slate-500">Keep your contact and personal details up to date.</p>
-      </div>
+    <div className="mx-auto max-w-4xl">
       <Card className="p-5 sm:p-7">
         <div className="border-b border-slate-100 pb-6">
           <h2 className="mb-4 font-semibold text-slate-900">Profile photo</h2>
