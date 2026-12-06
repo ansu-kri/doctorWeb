@@ -14,6 +14,7 @@ interface SignupForm {
   fullName: string;
   email: string;
   password: string;
+  role: string;
   gender: string;
   phone: string;
 }
@@ -26,6 +27,7 @@ export default function Signup() {
     fullName: "",
     email: "",
     password: "",
+    role: "patient",
     gender: "female",
     phone: "",
   });
@@ -85,7 +87,11 @@ export default function Signup() {
         : await signup(payload).unwrap();
       saveSession(response);
       toast.success("Account created");
-      navigate("/dashboard");
+      navigate(
+        response.role === "doctor" || response.role === "doctors"
+          ? "/doctor/dashboard"
+          : "/dashboard",
+      );
     } catch (error: unknown) {
       toast.error(getErrorMessage(error));
     } finally {
@@ -175,6 +181,17 @@ export default function Signup() {
             </div>
           </Field>
           <div className="grid grid-cols-2 gap-3">
+            <Field label="I am a">
+              <select
+                name="role"
+                className={inputClass}
+                value={form.role}
+                onChange={handleChange}
+              >
+                <option value="patient">Patient</option>
+                <option value="doctor">Doctor</option>
+              </select>
+            </Field>
             <Field label="Gender">
               <select
                 name="gender"

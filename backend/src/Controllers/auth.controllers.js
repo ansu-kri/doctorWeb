@@ -35,7 +35,19 @@ const publicUser = (user) => ({
 
 const signup = async (req, res) => {
   try {
-    const { fullName, email, password, gender, phone = "", bloodType = "" } = req.body;
+    const {
+      fullName,
+      email,
+      password,
+      role = "patient",
+      gender,
+      phone = "",
+      bloodType = "",
+    } = req.body;
+
+    if (typeof role !== "string" || !["patient", "doctor"].includes(role)) {
+      return res.status(400).json({ message: "Public registration role must be patient or doctor" });
+    }
 
     if (
       typeof fullName !== "string" ||
@@ -64,8 +76,6 @@ const signup = async (req, res) => {
       return res.status(400).json({ message: "Invalid profile details" });
     }
 
-    const safeRole = "patient";
-
     if (password.length < 6) {
       return res.status(400).json({ message: "Password must be at least 6 characters" });
     }
@@ -87,7 +97,7 @@ const signup = async (req, res) => {
       fullName: fullName.trim(),
       email: normalizedEmail,
       password: hashedPassword,
-      role: safeRole,
+      role,
       gender,
       phone,
       bloodType,
@@ -99,7 +109,7 @@ const signup = async (req, res) => {
     if (req.file) await setProfileImage(newUser, req.file);
     else await newUser.save();
     const savedUser = newUser;
-    const token = generateToken(savedUser._id);
+    const token = generateToken(savedUser._id, savedUser.role);
 
     res.status(201).json({
       ...publicUser(savedUser),
@@ -125,7 +135,7 @@ const login = async (req, res) => {
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) return res.status(400).json({ message: "Invalid credentials" });
 
-    const token = generateToken(user._id);
+    const token = generateToken(user._id, user.role);
 
     res.status(200).json({
       ...publicUser(user),
