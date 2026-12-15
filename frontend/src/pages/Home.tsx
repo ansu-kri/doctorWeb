@@ -326,9 +326,9 @@ const Home = () => {
             <img
               src={about}
               alt="Clinician providing care"
-              className="h-[390px] w-full rounded-[28px] object-cover shadow-xl"
+              className="h-[390px] w-full rounded-[28px] object-cover object-[center_25%] shadow-xl sm:h-[460px] md:h-[480px] lg:h-[520px]"
             />
-            <div className="absolute -bottom-5 right-4 rounded-2xl bg-[#102d4d] px-5 py-4 text-white shadow-xl sm:right-8">
+            <div className="absolute bottom-4 right-4 rounded-2xl bg-[#102d4d] px-5 py-4 text-white shadow-xl sm:right-6">
               <p className="text-xs uppercase tracking-wider text-blue-200">
                 Care, made clearer
               </p>

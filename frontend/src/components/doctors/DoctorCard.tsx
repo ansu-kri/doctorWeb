@@ -23,7 +23,7 @@ export interface DoctorCardProps {
 const DoctorCard = ({ doctor }: DoctorCardProps) => {
   const fallbackImages = [fallback, fallbackTwo, fallbackThree, fallbackFour, fallbackFive];
   const fallbackIndex = Array.from(doctor.fullName).reduce((sum, character) => sum + character.charCodeAt(0), 0) % fallbackImages.length;
-  const fallbackPhoto = fallbackImages[fallbackIndex];
+  const fallbackPhoto = fallbackImages[fallbackIndex] ?? fallback;
   const photo = mediaUrl(doctor.profilePic ?? undefined) || fallbackPhoto;
   return (
     <Card className="group flex h-full flex-col overflow-hidden rounded-3xl border-slate-200 bg-white shadow-[0_10px_32px_rgba(24,50,82,.06)] transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-[0_20px_46px_rgba(24,50,82,.14)]">
