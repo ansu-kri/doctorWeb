@@ -50,12 +50,12 @@ const DoctorDashboard = () => {
       upcoming: "true",
       limit: 5,
     },
-    { pollingInterval: 30000 }
+    { pollingInterval: 30000 },
   );
 
   const stats: DoctorStats | undefined = statsData?.data;
   const todays: Appointment[] = (stats?.todaysAppointmentsList || []).filter(
-    (appointment) => !statusFilter || appointment.status === statusFilter
+    (appointment) => !statusFilter || appointment.status === statusFilter,
   );
   const upcoming: Appointment[] = apptData?.data || [];
 
@@ -101,70 +101,94 @@ const DoctorDashboard = () => {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-6">
-        <Card className="p-5">
-          <div className="flex items-center justify-between">
+      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+        <Card className="flex h-full min-h-[132px] flex-col justify-between rounded-2xl border-slate-200/80 p-5 shadow-[0_4px_18px_rgba(15,23,42,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_12px_28px_rgba(15,23,42,0.09)]">
+          <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-sm text-slate-500">Total Patients</p>
-              <p className="text-2xl font-semibold">{stats?.totalPatients ?? 0}</p>
+              <p className="text-xs font-medium leading-5 text-slate-500">
+                Total Patients
+              </p>
+              <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+                {stats?.totalPatients ?? 0}
+              </p>
             </div>
-            <div className="p-3 rounded-lg bg-blue-50 text-blue-600">
-              <FiUser size={24} />
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-inset ring-blue-100">
+              <FiUser size={19} />
             </div>
           </div>
         </Card>
-        <Card className="p-5">
-          <div className="flex items-center justify-between">
+        <Card className="flex h-full min-h-[132px] flex-col justify-between rounded-2xl border-slate-200/80 p-5 shadow-[0_4px_18px_rgba(15,23,42,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_12px_28px_rgba(15,23,42,0.09)]">
+          <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-sm text-slate-500">Today's Appointments</p>
-              <p className="text-2xl font-semibold">{stats?.todaysAppointments ?? 0}</p>
+              <p className="text-xs font-medium leading-5 text-slate-500">
+                Today's Appointments
+              </p>
+              <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+                {stats?.todaysAppointments ?? 0}
+              </p>
             </div>
-            <div className="p-3 rounded-lg bg-blue-50 text-blue-600">
-              <FiCalendar size={24} />
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-inset ring-blue-100">
+              <FiCalendar size={19} />
             </div>
           </div>
         </Card>
-        <Card className="p-5">
-          <div className="flex items-center justify-between">
+        <Card className="flex h-full min-h-[132px] flex-col justify-between rounded-2xl border-slate-200/80 p-5 shadow-[0_4px_18px_rgba(15,23,42,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_12px_28px_rgba(15,23,42,0.09)]">
+          <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-sm text-slate-500">Upcoming</p>
-              <p className="text-2xl font-semibold">{stats?.upcomingAppointments ?? 0}</p>
+              <p className="text-xs font-medium leading-5 text-slate-500">
+                Upcoming
+              </p>
+              <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+                {stats?.upcomingAppointments ?? 0}
+              </p>
             </div>
-            <div className="p-3 rounded-lg bg-blue-50 text-blue-600">
-              <FiClock size={24} />
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-600 ring-1 ring-inset ring-sky-100">
+              <FiClock size={19} />
             </div>
           </div>
         </Card>
-        <Card className="p-5">
-          <div className="flex items-center justify-between">
+        <Card className="flex h-full min-h-[132px] flex-col justify-between rounded-2xl border-slate-200/80 p-5 shadow-[0_4px_18px_rgba(15,23,42,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_12px_28px_rgba(15,23,42,0.09)]">
+          <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-sm text-slate-500">Pending Requests</p>
-              <p className="text-2xl font-semibold">{stats?.pendingRequests ?? 0}</p>
+              <p className="text-xs font-medium leading-5 text-slate-500">
+                Pending Requests
+              </p>
+              <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+                {stats?.pendingRequests ?? 0}
+              </p>
             </div>
-            <div className="p-3 rounded-lg bg-amber-50 text-amber-600">
-              <FiClock size={24} />
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-orange-50 text-orange-600 ring-1 ring-inset ring-orange-100">
+              <FiClock size={19} />
             </div>
           </div>
         </Card>
-        <Card className="p-5">
-          <div className="flex items-center justify-between">
+        <Card className="flex h-full min-h-[132px] flex-col justify-between rounded-2xl border-slate-200/80 p-5 shadow-[0_4px_18px_rgba(15,23,42,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_12px_28px_rgba(15,23,42,0.09)]">
+          <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-sm text-slate-500">Completed</p>
-              <p className="text-2xl font-semibold">{stats?.completedAppointments ?? 0}</p>
+              <p className="text-xs font-medium leading-5 text-slate-500">
+                Completed
+              </p>
+              <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+                {stats?.completedAppointments ?? 0}
+              </p>
             </div>
-            <div className="p-3 rounded-lg bg-green-50 text-green-600">
-              <FiCheckCircle size={24} />
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-green-50 text-green-600 ring-1 ring-inset ring-green-100">
+              <FiCheckCircle size={19} />
             </div>
           </div>
         </Card>
-        <Card className="p-5">
-          <div className="flex items-center justify-between">
+        <Card className="flex h-full min-h-[132px] flex-col justify-between rounded-2xl border-slate-200/80 p-5 shadow-[0_4px_18px_rgba(15,23,42,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_12px_28px_rgba(15,23,42,0.09)]">
+          <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-sm text-slate-500">Cancelled</p>
-              <p className="text-2xl font-semibold">{stats?.cancelledAppointments ?? 0}</p>
+              <p className="text-xs font-medium leading-5 text-slate-500">
+                Cancelled
+              </p>
+              <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+                {stats?.cancelledAppointments ?? 0}
+              </p>
             </div>
-            <div className="p-3 rounded-lg bg-red-50 text-red-600">
-              <FiX size={24} />
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-red-50 text-red-600 ring-1 ring-inset ring-red-100">
+              <FiX size={19} />
             </div>
           </div>
         </Card>
@@ -174,7 +198,9 @@ const DoctorDashboard = () => {
         <Card className="lg:col-span-2 p-4 sm:p-6">
           <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <p className="text-sm font-semibold text-[#2563EB]">Today's Appointments</p>
+              <p className="text-sm font-semibold text-[#2563EB]">
+                Today's Appointments
+              </p>
               <p className="text-sm text-slate-500">
                 {formatDate(new Date().toISOString())}
               </p>
@@ -213,7 +239,9 @@ const DoctorDashboard = () => {
               className="flex flex-col gap-3 rounded-xl border border-slate-100 p-4 md:flex-row md:items-center md:justify-between"
             >
               <div>
-                <p className="font-semibold">{item.user?.fullName || item.patientName || "Patient"}</p>
+                <p className="font-semibold">
+                  {item.user?.fullName || item.patientName || "Patient"}
+                </p>
                 <p className="text-sm text-slate-500">
                   {formatDate(item.appointmentDate)} · {item.timeSlot} ·{" "}
                   {item.consultationType}
@@ -287,7 +315,9 @@ const DoctorDashboard = () => {
       <Card className="p-4 sm:p-6">
         <div className="mb-4">
           <h2 className="font-semibold">Recent patient activity</h2>
-          <p className="text-sm text-slate-500">Latest appointment activity on your schedule.</p>
+          <p className="text-sm text-slate-500">
+            Latest appointment activity on your schedule.
+          </p>
         </div>
         {(stats?.recentAppointments || []).length === 0 ? (
           <EmptyState
@@ -303,7 +333,9 @@ const DoctorDashboard = () => {
               >
                 <div>
                   <p className="font-medium">
-                    {appointment.user?.fullName || appointment.patientName || "Patient"}
+                    {appointment.user?.fullName ||
+                      appointment.patientName ||
+                      "Patient"}
                   </p>
                   <p className="text-xs text-slate-500">
                     {appointment.createdAt

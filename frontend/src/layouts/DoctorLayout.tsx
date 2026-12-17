@@ -16,7 +16,11 @@ import {
 } from "react-icons/fi";
 import type { IconType } from "react-icons";
 import { toast } from "sonner";
-import { useGetMeQuery, useLogoutMutation } from "../app/auth/authApi";
+import {
+  useGetMeQuery,
+  useGetNotificationsQuery,
+  useLogoutMutation,
+} from "../app/auth/authApi";
 import { clearSession, getToken } from "../utils/auth";
 
 interface NavigationItem {
@@ -57,8 +61,16 @@ const DoctorLayout = () => {
   const [profileOpen, setProfileOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const token = getToken();
-  const { data, isLoading, isError, error } = useGetMeQuery(undefined, { skip: !token });
+  const { data, isLoading, isError, error } = useGetMeQuery(undefined, {
+    skip: !token,
+  });
+  const { data: notificationsResponse } = useGetNotificationsQuery(undefined, {
+    skip: !token,
+  });
   const [logout, { isLoading: loggingOut }] = useLogoutMutation();
+  const unreadCount =
+    notificationsResponse?.data.filter((notification) => !notification.isRead)
+      .length ?? 0;
   const authExpired =
     isError &&
     typeof error === "object" &&
@@ -141,8 +153,9 @@ const DoctorLayout = () => {
   const userName = data?.data?.fullName || "Doctor";
   const userInitial = userName.trim().charAt(0).toUpperCase() || "D";
   const currentPage =
-    navigationGroups.flatMap((group) => group.items).find((item) => item.to === location.pathname)?.label ??
-    "Dashboard";
+    navigationGroups
+      .flatMap((group) => group.items)
+      .find((item) => item.to === location.pathname)?.label ?? "Dashboard";
 
   const handleLogout = async () => {
     try {
@@ -183,7 +196,11 @@ const DoctorLayout = () => {
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
-          {collapsed ? <FiChevronRight size={18} /> : <FiChevronLeft size={18} />}
+          {collapsed ? (
+            <FiChevronRight size={18} />
+          ) : (
+            <FiChevronLeft size={18} />
+          )}
         </button>
         <button
           type="button"
@@ -220,7 +237,8 @@ const DoctorLayout = () => {
                       isActive
                         ? "bg-blue-50 text-[#2563EB]"
                         : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                    }`}
+                    }`
+                  }
                 >
                   <Icon size={18} className="shrink-0" aria-hidden="true" />
                   <span className={collapsed ? "lg:sr-only" : "truncate"}>
@@ -234,7 +252,9 @@ const DoctorLayout = () => {
       </nav>
 
       <div className="mt-6 border-t border-slate-100 pt-4">
-        <div className={`mb-3 flex items-center gap-3 px-1 ${collapsed ? "lg:justify-center" : ""}`}>
+        <div
+          className={`mb-3 flex items-center gap-3 px-1 ${collapsed ? "lg:justify-center" : ""}`}
+        >
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-blue-100 text-sm font-semibold text-[#2563EB]">
             {userInitial}
           </span>
@@ -325,6 +345,12 @@ const DoctorLayout = () => {
               title="Notifications"
             >
               <FiBell size={19} />
+              {unreadCount > 0 && (
+                <span
+                  className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white"
+                  aria-label="Unread notifications"
+                />
+              )}
             </Link>
             <div className="relative" ref={profileMenuRef}>
               <button
