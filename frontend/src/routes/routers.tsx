@@ -14,30 +14,48 @@ const Service = React.lazy(() => import("../pages/Services"));
 const Signup = React.lazy(() => import("../pages/Signup"));
 const Doctors = React.lazy(() => import("../pages/Doctors/Docters"));
 const PatientDashboard = React.lazy(() => import("../pages/Patient/Dashboard"));
-const PatientAppointments = React.lazy(() => import("../pages/Patient/Appointments"));
+const PatientAppointments = React.lazy(
+  () => import("../pages/Patient/Appointments"),
+);
 const PatientProfile = React.lazy(() => import("../pages/Patient/Profile"));
-const PatientMedicalRecords = React.lazy(() => import("../pages/Patient/MedicalRecords"));
-const PatientNotifications = React.lazy(() => import("../pages/Patient/Notifications"));
-const DoctorDetails = React.lazy(() => import("../pages/Doctors/DoctorDetails"));
+const PatientMedicalRecords = React.lazy(
+  () => import("../pages/Patient/MedicalRecords"),
+);
+const PatientNotifications = React.lazy(
+  () => import("../pages/Patient/Notifications"),
+);
+const DoctorDetails = React.lazy(
+  () => import("../pages/Doctors/DoctorDetails"),
+);
 const CheckoutSuccess = React.lazy(() => import("../pages/CheckoutSuccess"));
 const AdminSection = React.lazy(() => import("../pages/Admin/AdminProfile"));
 const AdminAccount = React.lazy(() => import("../pages/Admin/AdminAccount"));
-const AdminNotifications = React.lazy(() => import("../pages/Admin/AdminNotifications"));
+const AdminNotifications = React.lazy(
+  () => import("../pages/Admin/AdminNotifications"),
+);
 const AdminReports = React.lazy(() => import("../pages/Admin/AdminReports"));
 const AdminSettings = React.lazy(() => import("../pages/Admin/AdminSettings"));
 const Unauthorized = React.lazy(() => import("../pages/Unauthorized"));
 const NotFound = React.lazy(() => import("../pages/NotFound"));
 const BookAppointment = React.lazy(() => import("../pages/BookAppointment"));
 const DoctorDashboard = React.lazy(() => import("../pages/Doctor/Dashboard"));
-const DoctorAppointments = React.lazy(() => import("../pages/Doctor/Appointments"));
+const DoctorAppointments = React.lazy(
+  () => import("../pages/Doctor/Appointments"),
+);
 const DoctorPatients = React.lazy(() => import("../pages/Doctor/Patients"));
-const DoctorAvailability = React.lazy(() => import("../pages/Doctor/Availability"));
+const DoctorAvailability = React.lazy(
+  () => import("../pages/Doctor/Availability"),
+);
 const DoctorProfile = React.lazy(() => import("../pages/Doctor/Profile"));
 const DoctorSettings = React.lazy(() => import("../pages/Doctor/Settings"));
 const Notifications = React.lazy(() => import("../pages/Doctor/Notifications"));
 
-const withSuspense = (Component: React.ComponentType<{}> ) => (
-  <Suspense fallback={<div className="py-20 text-center text-slate-500">Loading...</div>}>
+const withSuspense = (Component: React.ComponentType<{}>) => (
+  <Suspense
+    fallback={
+      <div className="py-20 text-center text-slate-500">Loading...</div>
+    }
+  >
     {React.createElement(Component)}
   </Suspense>
 );
@@ -86,47 +104,47 @@ export const router = createBrowserRouter([
     ],
   },
   {
-  path: "/doctor",
-  element: <DoctorLayout />,
-  children: [
-    {
-      index: true,
-      element: <Navigate to="/doctor/dashboard" replace />,
-    },
-    {
-      path: "dashboard",
-      element: withSuspense(DoctorDashboard),
-    },
-    {
-      path: "appointments",
-      element: withSuspense(DoctorAppointments),
-    },
-    {
-      path: "patients",
-      element: withSuspense(DoctorPatients),
-    },
-    {
-      path: "availability",
-      element: withSuspense(DoctorAvailability),
-    },
-    {
-      path: "profile",
-      element: withSuspense(DoctorProfile),
-    },
-    {
-      path: "notifications",
-      element: withSuspense(Notifications),
-    },
-    {
-      path: "settings",
-      element: withSuspense(DoctorSettings),
-    },
-    {
-      path: "*",
-      element: withSuspense(NotFound),
-    },
-  ],
-},
+    path: "/doctor",
+    element: <DoctorLayout />,
+    children: [
+      {
+        index: true,
+        element: <Navigate to="/doctor/dashboard" replace />,
+      },
+      {
+        path: "dashboard",
+        element: withSuspense(DoctorDashboard),
+      },
+      {
+        path: "appointments",
+        element: withSuspense(DoctorAppointments),
+      },
+      {
+        path: "patients",
+        element: withSuspense(DoctorPatients),
+      },
+      {
+        path: "availability",
+        element: withSuspense(DoctorAvailability),
+      },
+      {
+        path: "profile",
+        element: withSuspense(DoctorProfile),
+      },
+      {
+        path: "notifications",
+        element: withSuspense(Notifications),
+      },
+      {
+        path: "settings",
+        element: withSuspense(DoctorSettings),
+      },
+      {
+        path: "*",
+        element: withSuspense(NotFound),
+      },
+    ],
+  },
   {
     path: "/admin",
     element: <AdminLayout />,

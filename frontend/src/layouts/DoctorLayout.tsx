@@ -227,7 +227,7 @@ const DoctorLayout = () => {
                 <NavLink
                   key={to}
                   to={to}
-                  end={to === "/doctor/profile"}
+                  end={to === "/doctor/profile" || to === "/doctor/settings"}
                   onClick={() => setMobileOpen(false)}
                   title={collapsed ? label : undefined}
                   className={({ isActive }) =>
@@ -317,15 +317,6 @@ const DoctorLayout = () => {
               aria-expanded={mobileOpen}
             >
               <FiMenu size={21} />
-            </button>
-            <button
-              type="button"
-              className="hidden rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:inline-flex"
-              onClick={() => setCollapsed((value) => !value)}
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            >
-              <FiMenu size={20} />
             </button>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-slate-800">

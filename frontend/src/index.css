@@ -259,3 +259,45 @@ textarea {
     background-position: -200% 0;
   }
 }
+
+/* Doctor Settings dark theme is scoped to this page only. */
+.doctor-settings-dark {
+  border-radius: 1rem;
+  background: #0f172a;
+  padding: 0.5rem;
+}
+.doctor-settings-dark > header {
+  border-color: #334155;
+  background: linear-gradient(110deg, #1e293b, #172554);
+}
+.doctor-settings-dark > header h1,
+.doctor-settings-dark > header p,
+.doctor-settings-dark section h2,
+.doctor-settings-dark section h3,
+.doctor-settings-dark section label,
+.doctor-settings-dark section .text-slate-900,
+.doctor-settings-dark section .text-slate-800,
+.doctor-settings-dark section .text-slate-700,
+.doctor-settings-dark section .text-slate-600 {
+  color: #e2e8f0;
+}
+.doctor-settings-dark > header .text-violet-700 { color: #c4b5fd; }
+.doctor-settings-dark > header .bg-blue-50,
+.doctor-settings-dark section .bg-blue-50 { background: #172554; }
+.doctor-settings-dark > header .border-blue-100,
+.doctor-settings-dark section .border-slate-100,
+.doctor-settings-dark section .border-slate-200 { border-color: #334155; }
+.doctor-settings-dark section {
+  border-color: #334155;
+  background: #1e293b;
+}
+.doctor-settings-dark section input:not([type="checkbox"]),
+.doctor-settings-dark section select {
+  border-color: #475569;
+  background: #0f172a;
+  color: #e2e8f0;
+}
+.doctor-settings-dark section .bg-amber-50\/60 { background: #422006; }
+.doctor-settings-dark section .bg-red-50\/50 { background: #450a0a; }
+.doctor-settings-dark section .text-amber-700 { color: #fcd34d; }
+.doctor-settings-dark section .text-red-600 { color: #fca5a5; }

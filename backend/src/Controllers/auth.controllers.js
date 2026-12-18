@@ -18,6 +18,7 @@ const publicUser = (user) => ({
   bloodType: user.bloodType,
   specialization: user.specialization,
   qualifications: user.qualifications,
+  medicalLicenseNumber: user.medicalLicenseNumber,
   experiences: user.experiences,
   yearsExperience: user.yearsExperience,
   bio: user.bio,

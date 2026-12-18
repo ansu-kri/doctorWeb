@@ -434,6 +434,7 @@ const updateDoctorProfile = async (req, res) => {
       "hospital",
       "specialization",
       "qualifications",
+      "medicalLicenseNumber",
       "experiences",
       "yearsExperience",
       "ticketPrice",

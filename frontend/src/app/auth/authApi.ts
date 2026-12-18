@@ -36,6 +36,7 @@ export interface Doctor {
   profilePic?: string;
   bio?: string;
   qualifications?: string[];
+  medicalLicenseNumber?: string;
   experiences?: string[];
   timeSlots?: Array<{ day: string; startTime: string; endTime: string }>;
   reviews?: Array<{
@@ -123,6 +124,7 @@ export interface User {
   ticketPrice?: number | string;
   yearsExperience?: number;
   qualifications?: string[];
+  medicalLicenseNumber?: string;
   experiences?: string[];
   isAvailable?: boolean;
   isActive?: boolean;

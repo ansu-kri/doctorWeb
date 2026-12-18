@@ -24,6 +24,7 @@ const UserSchema = new mongoose.Schema(
     bloodType: { type: String, default: "" },
     specialization: { type: String, default: "" },
     qualifications: { type: [String], default: [] },
+    medicalLicenseNumber: { type: String, default: "", trim: true },
     experiences: { type: [String], default: [] },
     yearsExperience: { type: Number, default: 0, min: 0 },
     bio: { type: String, default: "" },
