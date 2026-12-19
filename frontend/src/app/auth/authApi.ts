@@ -111,6 +111,11 @@ export interface User {
   phone?: string;
   dateOfBirth?: string;
   address?: string;
+  allergies?: string;
+  medicalConditions?: string;
+  currentMedications?: string;
+  pastMedicalHistory?: string;
+  medicalNotes?: string;
   emergencyContact?: { name: string; phone: string };
   profilePic?: string;
   profilePicPublicId?: string;
@@ -223,6 +228,11 @@ export interface UpdateProfileRequest {
   gender?: string;
   dateOfBirth?: string;
   address?: string;
+  allergies?: string;
+  medicalConditions?: string;
+  currentMedications?: string;
+  pastMedicalHistory?: string;
+  medicalNotes?: string;
   emergencyContact?: { name: string; phone: string };
 }
 

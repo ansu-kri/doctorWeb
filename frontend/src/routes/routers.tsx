@@ -18,6 +18,7 @@ const PatientAppointments = React.lazy(
   () => import("../pages/Patient/Appointments"),
 );
 const PatientProfile = React.lazy(() => import("../pages/Patient/Profile"));
+const PatientSettings = React.lazy(() => import("../pages/Patient/Settings"));
 const PatientMedicalRecords = React.lazy(
   () => import("../pages/Patient/MedicalRecords"),
 );
@@ -97,7 +98,7 @@ export const router = createBrowserRouter([
       { path: "medical-records", element: withSuspense(PatientMedicalRecords) },
       { path: "notifications", element: withSuspense(PatientNotifications) },
       { path: "profile", element: withSuspense(PatientProfile) },
-      { path: "settings", element: withSuspense(PatientProfile) },
+      { path: "settings", element: withSuspense(PatientSettings) },
       { path: "profiles", element: <Navigate to="/profile" replace /> },
       { path: "book", element: withSuspense(BookAppointment) },
       { path: "book/:id", element: withSuspense(BookAppointment) },

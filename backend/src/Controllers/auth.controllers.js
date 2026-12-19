@@ -14,6 +14,11 @@ const publicUser = (user) => ({
   phone: user.phone,
   dateOfBirth: user.dateOfBirth,
   address: user.address,
+  allergies: user.allergies,
+  medicalConditions: user.medicalConditions,
+  currentMedications: user.currentMedications,
+  pastMedicalHistory: user.pastMedicalHistory,
+  medicalNotes: user.medicalNotes,
   emergencyContact: user.emergencyContact,
   bloodType: user.bloodType,
   specialization: user.specialization,
@@ -174,6 +179,11 @@ const updateMe = async (req, res) => {
             "address",
             "emergencyContact",
             "medicalHistory",
+            "allergies",
+            "medicalConditions",
+            "currentMedications",
+            "pastMedicalHistory",
+            "medicalNotes",
           ]
       : [
       "fullName",
@@ -228,6 +238,11 @@ const updateMe = async (req, res) => {
     }
     if (updates.address !== undefined && (typeof updates.address !== "string" || updates.address.length > 500)) {
       return res.status(400).json({ message: "Address must be 500 characters or fewer" });
+    }
+    for (const field of ["allergies", "medicalConditions", "currentMedications", "pastMedicalHistory", "medicalNotes"]) {
+      if (updates[field] !== undefined && (typeof updates[field] !== "string" || updates[field].length > 4000)) {
+        return res.status(400).json({ message: `${field} must be 4000 characters or fewer` });
+      }
     }
     if (updates.emergencyContact !== undefined) {
       const contact = updates.emergencyContact;

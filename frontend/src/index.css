@@ -301,3 +301,46 @@ textarea {
 .doctor-settings-dark section .bg-red-50\/50 { background: #450a0a; }
 .doctor-settings-dark section .text-amber-700 { color: #fcd34d; }
 .doctor-settings-dark section .text-red-600 { color: #fca5a5; }
+
+/* Patient Settings appearance is scoped to its page. */
+.patient-settings-dark {
+  border-radius: 1rem;
+  background: #0f172a;
+  padding: 0.5rem;
+}
+.patient-settings-dark > header {
+  border-color: #334155;
+  background: linear-gradient(110deg, #1e293b, #172554);
+}
+.patient-settings-dark > header h1,
+.patient-settings-dark > header p,
+.patient-settings-dark section h2,
+.patient-settings-dark section h3,
+.patient-settings-dark section label,
+.patient-settings-dark section .text-slate-900,
+.patient-settings-dark section .text-slate-800,
+.patient-settings-dark section .text-slate-700,
+.patient-settings-dark section .text-slate-600 { color: #e2e8f0; }
+.patient-settings-dark > header .bg-blue-50,
+.patient-settings-dark section .bg-blue-50 { background: #172554; }
+.patient-settings-dark > header .border-blue-100,
+.patient-settings-dark section .border-slate-100,
+.patient-settings-dark section .border-slate-200 { border-color: #334155; }
+.patient-settings-dark section { border-color: #334155; background: #1e293b; }
+.patient-settings-dark section input:not([type="checkbox"]),
+.patient-settings-dark section select { border-color: #475569; background: #0f172a; color: #e2e8f0; }
+.patient-settings-dark section [class~="bg-amber-50/60"] { background: #422006; }
+.patient-settings-dark section [class~="bg-red-50/50"] { background: #450a0a; }
+.patient-settings-dark section .text-amber-700 { color: #fcd34d; }
+.patient-settings-dark section .text-red-600 { color: #fca5a5; }
+@media (prefers-color-scheme: dark) {
+  html[data-patient-theme="system"] .patient-settings > header,
+  html[data-patient-theme="system"] .patient-settings section { border-color: #334155; background: #1e293b; }
+  html[data-patient-theme="system"] .patient-settings > header h1,
+  html[data-patient-theme="system"] .patient-settings > header p,
+  html[data-patient-theme="system"] .patient-settings section h2,
+  html[data-patient-theme="system"] .patient-settings section h3,
+  html[data-patient-theme="system"] .patient-settings section .text-slate-900,
+  html[data-patient-theme="system"] .patient-settings section .text-slate-800,
+  html[data-patient-theme="system"] .patient-settings section .text-slate-600 { color: #e2e8f0; }
+}

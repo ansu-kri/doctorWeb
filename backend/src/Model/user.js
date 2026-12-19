@@ -8,6 +8,11 @@ const UserSchema = new mongoose.Schema(
     phone: { type: String, default: "" },
     dateOfBirth: { type: Date, default: null },
     address: { type: String, default: "" },
+    allergies: { type: String, default: "" },
+    medicalConditions: { type: String, default: "" },
+    currentMedications: { type: String, default: "" },
+    pastMedicalHistory: { type: String, default: "" },
+    medicalNotes: { type: String, default: "" },
     emergencyContact: {
       name: { type: String, default: "" },
       phone: { type: String, default: "" },
