@@ -10,6 +10,15 @@ const errorHandler = require("./middleware/error.middleware");
 
 const app = express();
 
+// Root route
+app.get("/", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Welcome to DoctorWeb API",
+    status: "Running"
+  });
+});
+
 const allowedOrigins = [
   "http://localhost:3000",
   "http://localhost:5173",
