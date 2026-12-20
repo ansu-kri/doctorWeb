@@ -1,52 +1,54 @@
-import { useEffect, useRef, useState } from "react";
+import { createElement, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
 import {
-  FiBarChart2,
-  FiBell,
-  FiBriefcase,
-  FiCalendar,
-  FiChevronLeft,
-  FiChevronRight,
-  FiGrid,
-  FiHeart,
-  FiLogOut,
-  FiMenu,
-  FiSettings,
-  FiUser,
-  FiUsers,
-  FiX,
-} from "react-icons/fi";
-import type { IconType } from "react-icons";
+  Activity,
+  BriefcaseMedical,
+  ChevronLeft,
+  ChevronRight,
+  LayoutDashboard,
+  Bell,
+  CalendarDays,
+  HeartPulse,
+  LogOut,
+  Menu,
+  Settings,
+  Stethoscope,
+  UserRound,
+  UsersRound,
+  X,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useGetMeQuery, useLogoutMutation } from "../app/auth/authApi";
 import { clearSession, getToken } from "../utils/auth";
+import { mediaUrl } from "../utils/assets";
 
 interface NavigationItem {
   label: string;
   to: string;
-  icon: IconType;
+  icon: LucideIcon;
 }
 
 const navigationGroups: { label: string; items: NavigationItem[] }[] = [
   {
     label: "Workspace",
     items: [
-      { label: "Dashboard", to: "/admin/dashboard", icon: FiGrid },
-      { label: "Doctors", to: "/admin/doctors", icon: FiUsers },
-      { label: "Patients", to: "/admin/patients", icon: FiHeart },
-      { label: "Appointments", to: "/admin/appointments", icon: FiCalendar },
-      { label: "Specialties", to: "/admin/specialties", icon: FiBriefcase },
-      { label: "Services", to: "/admin/services", icon: FiHeart },
-      { label: "Notifications", to: "/admin/notifications", icon: FiBell },
-      { label: "Reports", to: "/admin/reports", icon: FiBarChart2 },
+      { label: "Dashboard", to: "/admin/dashboard", icon: LayoutDashboard },
+      { label: "Users", to: "/admin/patients", icon: UsersRound },
+      { label: "Doctors", to: "/admin/doctors", icon: Stethoscope },
+      { label: "Appointments", to: "/admin/appointments", icon: CalendarDays },
+      { label: "Specialties", to: "/admin/specialties", icon: BriefcaseMedical },
+      { label: "Services", to: "/admin/services", icon: HeartPulse },
+      { label: "Notifications", to: "/admin/notifications", icon: Bell },
+      { label: "Reports", to: "/admin/reports", icon: Activity },
     ],
   },
   {
     label: "Account",
     items: [
-      { label: "Profile", to: "/admin/profile", icon: FiUser },
-      { label: "Profile Settings", to: "/admin/profile/settings", icon: FiSettings },
-      { label: "Settings", to: "/admin/settings", icon: FiSettings },
+      { label: "Profile", to: "/admin/profile", icon: UserRound },
+      { label: "Profile Settings", to: "/admin/profile/settings", icon: Settings },
+      { label: "Settings", to: "/admin/settings", icon: Settings },
     ],
   },
 ];
@@ -163,7 +165,7 @@ const AdminLayout = () => {
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
-          {collapsed ? <FiChevronRight size={18} /> : <FiChevronLeft size={18} />}
+          {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
         </button>
         <button
           type="button"
@@ -171,7 +173,7 @@ const AdminLayout = () => {
           onClick={() => setMobileOpen(false)}
           aria-label="Close admin navigation"
         >
-          <FiX size={20} />
+          <X size={20} />
         </button>
       </div>
 
@@ -186,7 +188,7 @@ const AdminLayout = () => {
               {group.label}
             </h2>
             <div className="space-y-1">
-              {group.items.map(({ label, to, icon: Icon }) => (
+              {group.items.map(({ label, to, icon }) => (
                 <NavLink
                   key={to}
                   to={to}
@@ -203,7 +205,7 @@ const AdminLayout = () => {
                     }`
                   }
                 >
-                  <Icon size={18} className="shrink-0" aria-hidden="true" />
+                  {createElement(icon, { size: 18, className: "shrink-0", "aria-hidden": true })}
                   <span className={collapsed ? "lg:sr-only" : "truncate"}>{label}</span>
                 </NavLink>
               ))}
@@ -214,9 +216,11 @@ const AdminLayout = () => {
 
       <div className="mt-6 border-t border-slate-100 pt-4">
         <div className={`mb-3 flex items-center gap-3 px-1 ${collapsed ? "lg:justify-center" : ""}`}>
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-blue-100 text-sm font-semibold text-[#2563EB]">
-            {userInitial}
-          </span>
+          {data.data.profilePic ? (
+            <img src={mediaUrl(data.data.profilePic)} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-blue-50" />
+          ) : (
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-blue-100 text-sm font-semibold text-[#2563EB]">{userInitial}</span>
+          )}
           <span className={collapsed ? "lg:sr-only" : "min-w-0"}>
             <span className="block truncate text-sm font-semibold text-slate-800">{userName}</span>
             <span className="block text-xs text-slate-500">Administrator</span>
@@ -231,7 +235,7 @@ const AdminLayout = () => {
             collapsed ? "lg:justify-center" : ""
           }`}
         >
-          <FiLogOut size={18} className="shrink-0" aria-hidden="true" />
+          <LogOut size={18} className="shrink-0" aria-hidden="true" />
           <span className={collapsed ? "lg:sr-only" : ""}>{loggingOut ? "Signing out…" : "Log out"}</span>
         </button>
       </div>
@@ -271,16 +275,7 @@ const AdminLayout = () => {
               aria-label="Open admin navigation"
               aria-expanded={mobileOpen}
             >
-              <FiMenu size={21} />
-            </button>
-            <button
-              type="button"
-              className="hidden rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:inline-flex"
-              onClick={() => setCollapsed((value) => !value)}
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            >
-              <FiMenu size={20} />
+              <Menu size={21} />
             </button>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-slate-800">{currentPage}</p>
@@ -295,7 +290,7 @@ const AdminLayout = () => {
               aria-label="Notifications"
               title="Notifications"
             >
-              <FiBell size={19} />
+              <Bell size={19} />
             </Link>
             <div className="relative" ref={profileMenuRef}>
               <button
@@ -305,13 +300,15 @@ const AdminLayout = () => {
                 aria-haspopup="menu"
                 aria-expanded={profileOpen}
               >
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-blue-100 text-sm font-semibold text-[#2563EB]">
-                  {userInitial}
-                </span>
+                {data.data.profilePic ? (
+                  <img src={mediaUrl(data.data.profilePic)} alt="" className="h-8 w-8 rounded-full object-cover ring-2 ring-blue-50" />
+                ) : (
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-blue-100 text-sm font-semibold text-[#2563EB]">{userInitial}</span>
+                )}
                 <span className="hidden max-w-36 truncate text-sm font-medium text-slate-700 sm:block">
                   {userName}
                 </span>
-                <FiChevronRight
+                <ChevronRight
                   size={15}
                   className={`hidden text-slate-400 transition-transform sm:block ${
                     profileOpen ? "rotate-90" : ""

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { toast } from "sonner";
@@ -9,6 +9,7 @@ import ProfileImageUpload from "../../components/ProfileImageUpload";
 import Skeleton from "../../components/ui/Skeleton";
 import { useGetMeQuery, useUpdateMeMutation } from "../../app/auth/authApi";
 import { getToken, saveSession } from "../../utils/auth";
+import { Mail, Phone, ShieldCheck, UserRound } from "lucide-react";
 
 interface AccountForm {
   fullName: string;
@@ -34,23 +35,27 @@ const AdminAccount = () => {
   const { pathname } = useLocation();
   const isSettings = pathname.endsWith("/settings");
   const { data, isLoading, isError, refetch } = useGetMeQuery();
+  const user = data?.data;
+  if (isLoading) return <Skeleton className="h-72" />;
+  if (isError || !user) {
+    return (
+      <Card className="p-8 text-center">
+        <p className="font-medium text-red-600">Unable to load your administrator profile.</p>
+        <Button className="mt-4" variant="outline" onClick={() => refetch()}>Retry</Button>
+      </Card>
+    );
+  }
+  return <AdminAccountContent key={String(user._id || user.email)} user={user} isSettings={isSettings} />;
+};
+
+const AdminAccountContent = ({ user, isSettings }: { user: import("../../app/auth/authApi").User; isSettings: boolean }) => {
   const [updateMe, { isLoading: saving }] = useUpdateMeMutation();
   const [form, setForm] = useState<AccountForm>({
-    fullName: "",
-    phone: "",
-    gender: "other",
-    bloodType: "",
+    fullName: user.fullName || "",
+    phone: user.phone || "",
+    gender: user.gender || "other",
+    bloodType: user.bloodType || "",
   });
-
-  useEffect(() => {
-    if (!data?.data) return;
-    setForm({
-      fullName: data.data.fullName || "",
-      phone: data.data.phone || "",
-      gender: data.data.gender || "other",
-      bloodType: data.data.bloodType || "",
-    });
-  }, [data]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -62,26 +67,14 @@ const AdminAccount = () => {
     }
   };
 
-  if (isLoading) return <Skeleton className="h-72" />;
-  if (isError || !data?.data) {
-    return (
-      <Card className="p-6 text-center">
-        <p className="text-red-600">Unable to load your administrator profile.</p>
-        <Button className="mt-4" variant="outline" onClick={() => refetch()}>Retry</Button>
-      </Card>
-    );
-  }
-
-  const user = data.data;
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm font-semibold text-[#2563EB]">Administrator account</p>
-        <h1 className="mt-1 text-3xl font-semibold text-slate-900">
-          {isSettings ? "Profile settings" : "Admin profile"}
-        </h1>
+        <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-blue-600">Administrator account</p>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">{isSettings ? "Profile settings" : "Admin profile"}</h1>
+        <p className="mt-1 text-sm text-slate-500">{isSettings ? "Update your administrator information and account details." : "View your administrator identity and account status."}</p>
       </div>
-      <Card className="max-w-3xl p-5 sm:p-8">
+      <Card className="max-w-4xl p-5 sm:p-8">
         <ProfileImageUpload
           profilePic={user.profilePic}
           onUploaded={(updated) =>
@@ -110,19 +103,19 @@ const AdminAccount = () => {
             <Field label="Blood type">
               <input className={inputClass} value={form.bloodType} onChange={(event) => setForm({ ...form, bloodType: event.target.value })} />
             </Field>
-            <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save changes"}</Button>
+            <div className="flex justify-end gap-2"><Link to="/admin/profile"><Button variant="outline">Cancel</Button></Link><Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save changes"}</Button></div>
           </form>
         ) : (
           <div className="space-y-6">
-            <div>
-              <p className="text-sm text-slate-500">Name</p>
-              <p className="mt-1 text-lg font-semibold text-slate-900">{user.fullName}</p>
+            <div className="flex items-center gap-3">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-blue-700"><UserRound size={19} /></span>
+              <div><p className="text-sm text-slate-500">Name</p><p className="mt-1 text-lg font-semibold text-slate-900">{user.fullName}</p></div>
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
-              <div><p className="text-sm text-slate-500">Email</p><p className="mt-1 font-medium">{user.email}</p></div>
-              <div><p className="text-sm text-slate-500">Role</p><p className="mt-1 font-medium capitalize">{user.role}</p></div>
-              <div><p className="text-sm text-slate-500">Phone</p><p className="mt-1 font-medium">{user.phone || "Not provided"}</p></div>
-              <div><p className="text-sm text-slate-500">Account status</p><p className="mt-1 font-medium">{user.isActive === false ? "Inactive" : "Active"}</p></div>
+              <div className="rounded-xl bg-slate-50 p-4"><p className="flex items-center gap-2 text-sm text-slate-500"><Mail size={15} />Email</p><p className="mt-1 font-medium">{user.email}</p></div>
+              <div className="rounded-xl bg-slate-50 p-4"><p className="flex items-center gap-2 text-sm text-slate-500"><ShieldCheck size={15} />Role</p><p className="mt-1 font-medium capitalize">{user.role}</p></div>
+              <div className="rounded-xl bg-slate-50 p-4"><p className="flex items-center gap-2 text-sm text-slate-500"><Phone size={15} />Phone</p><p className="mt-1 font-medium">{user.phone || "Not provided"}</p></div>
+              <div className="rounded-xl bg-slate-50 p-4"><p className="flex items-center gap-2 text-sm text-slate-500"><ShieldCheck size={15} />Account status</p><p className="mt-1 font-medium">{user.isActive === false ? "Inactive" : "Active"}</p></div>
             </div>
             <Link to="/admin/profile/settings"><Button>Edit profile settings</Button></Link>
           </div>
