@@ -3,12 +3,50 @@ const {
   deleteFromCloudinary,
 } = require("../Configs/cloudinary");
 
+const logProfileImageError = (stage, user, file, error) => {
+  const redactSignature = (value) =>
+    typeof value === "string"
+      ? value.replace(/Invalid Signature [a-f\d]+/gi, "Invalid Signature [redacted]")
+      : value;
+  const details =
+    error instanceof Error
+      ? {
+          name: error.name,
+          message: redactSignature(error.message),
+          stack: redactSignature(error.stack),
+          code: error.code,
+          httpCode: error.http_code,
+        }
+      : {
+          name: typeof error?.name === "string" ? error.name : undefined,
+          message: redactSignature(
+            typeof error?.message === "string" ? error.message : String(error)
+          ),
+          code: error?.code,
+          httpCode: error?.http_code,
+        };
+
+  console.error(`Profile image ${stage} failed`, {
+    userId: user?._id ? String(user._id) : undefined,
+    requestFieldNames: file?.fieldname ? [file.fieldname] : [],
+    mimeType: file?.mimetype,
+    size: file?.size,
+    error: details,
+  });
+};
+
 const setProfileImage = async (
   user,
   file,
   { upload = uploadToCloudinary, destroy = deleteFromCloudinary } = {}
 ) => {
-  const uploaded = await upload(file.buffer);
+  let uploaded;
+  try {
+    uploaded = await upload(file.buffer);
+  } catch (error) {
+    logProfileImageError("Cloudinary upload", user, file, error);
+    throw error;
+  }
   if (!uploaded?.secure_url || !uploaded.public_id) {
     throw new Error("Cloudinary returned incomplete image metadata.");
   }
@@ -19,6 +57,7 @@ const setProfileImage = async (
   try {
     await user.save();
   } catch (error) {
+    logProfileImageError("MongoDB profile reference save", user, file, error);
     try {
       await destroy(uploaded.public_id);
     } catch (cleanupError) {

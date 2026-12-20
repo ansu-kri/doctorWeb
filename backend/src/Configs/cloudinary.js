@@ -16,6 +16,38 @@ const ensureCloudinaryConfiguration = () => {
   }
 };
 
+const redactCloudinarySignature = (value) =>
+  typeof value === "string"
+    ? value.replace(/Invalid Signature [a-f\d]+/gi, "Invalid Signature [redacted]")
+    : value;
+
+const normalizeCloudinaryError = (error) => {
+  if (error instanceof Error) {
+    const message = redactCloudinarySignature(error.message);
+    if (message === error.message) return error;
+    const normalized = new Error(message);
+    normalized.name = error.name;
+    normalized.stack = redactCloudinarySignature(error.stack);
+    if (error.code !== undefined) normalized.code = error.code;
+    if (error.http_code !== undefined) normalized.http_code = error.http_code;
+    return normalized;
+  }
+
+  const details = error && typeof error === "object" ? error : {};
+  const nestedError =
+    details.error && typeof details.error === "object" ? details.error : {};
+  const message =
+    (typeof details.message === "string" && details.message) ||
+    (typeof nestedError.message === "string" && nestedError.message) ||
+    (typeof error === "string" && error) ||
+    "Cloudinary image upload failed.";
+  const normalized = new Error(redactCloudinarySignature(message));
+  if (typeof details.name === "string") normalized.name = details.name;
+  if (details.code !== undefined) normalized.code = details.code;
+  if (details.http_code !== undefined) normalized.http_code = details.http_code;
+  return normalized;
+};
+
 const uploadToCloudinary = async (fileBuffer, options = {}) => {
   ensureCloudinaryConfiguration();
 
@@ -27,7 +59,7 @@ const uploadToCloudinary = async (fileBuffer, options = {}) => {
         ...options,
       },
       (error, result) => {
-        if (error) return reject(error);
+        if (error) return reject(normalizeCloudinaryError(error));
         if (!result?.secure_url || !result.public_id) {
           return reject(new Error("Cloudinary returned incomplete image metadata."));
         }
@@ -52,4 +84,5 @@ module.exports = {
   uploadToCloudinary,
   deleteFromCloudinary,
   ensureCloudinaryConfiguration,
+  normalizeCloudinaryError,
 };

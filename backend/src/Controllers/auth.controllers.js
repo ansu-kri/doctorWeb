@@ -122,7 +122,11 @@ const signup = async (req, res) => {
       token,
     });
   } catch (error) {
-    console.error("Error in signup:", error.message);
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(
+      "Error in signup:",
+      message.replace(/Invalid Signature [a-f\d]+/gi, "Invalid Signature [redacted]")
+    );
     res.status(500).json({ message: "Internal server error" });
   }
 };
