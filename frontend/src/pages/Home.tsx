@@ -333,7 +333,7 @@ const Home = () => {
                 Care, made clearer
               </p>
               <p className="mt-1 font-semibold">
-                From discovery to appointment
+                Dr. Arvind Kumar
               </p>
             </div>
           </div>

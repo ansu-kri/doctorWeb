@@ -953,3 +953,188 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Auth layout sizing: keep grid children shrinkable at every viewport width. */
+.signup-page,
+.signup-shell,
+.signup-form-panel,
+.signup-form-wrap,
+.signup-form,
+.signup-field,
+.signup-field-row,
+.signup-control {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.signup-shell {
+  grid-template-columns: minmax(0, 0.91fr) minmax(0, 1.09fr);
+  width: 100%;
+}
+
+.signup-form-panel {
+  overflow: hidden;
+}
+
+.signup-form-wrap,
+.signup-field,
+.signup-control,
+.signup-input {
+  width: 100%;
+}
+
+.signup-control > input,
+.signup-control > select {
+  min-width: 0;
+  width: 100%;
+}
+
+.signup-field-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.signup-input {
+  height: 50px;
+}
+
+@media (max-width: 850px) {
+  .signup-page {
+    min-height: calc(100dvh - 76px);
+    padding: 16px;
+  }
+  .signup-shell {
+    display: block;
+    min-height: 0;
+    max-width: 620px;
+  }
+  .signup-form-panel {
+    width: 100%;
+    padding: 28px clamp(16px, 5vw, 32px);
+  }
+  .signup-form-wrap {
+    width: 100%;
+    max-width: 490px;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 540px) {
+  .signup-page {
+    min-height: calc(100dvh - 64px);
+    padding: 0;
+  }
+  .signup-shell {
+    width: 100%;
+    min-height: calc(100dvh - 64px);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .signup-form-panel {
+    padding: 18px 16px 28px;
+  }
+  .signup-mobile-brand {
+    width: 100%;
+    gap: 12px;
+  }
+  .signup-mobile-brand .signup-brand {
+    gap: 7px;
+    font-size: 20px;
+  }
+  .signup-mobile-brand .signup-brand-mark {
+    width: 32px;
+    height: 32px;
+  }
+  .signup-mobile-brand > span {
+    gap: 5px;
+    font-size: 10px;
+  }
+  .signup-field-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .signup-input {
+    height: 50px;
+  }
+  .signup-password-rules {
+    gap: 6px 10px;
+  }
+  .signup-password-rules span {
+    font-size: 10px;
+  }
+}
+
+/* Switch to the compact auth layout before the two panel layout gets cramped. */
+@media (max-width: 1100px) {
+  .signup-page {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+  }
+
+  .signup-shell {
+    display: block;
+    width: 100%;
+    max-width: 680px;
+    min-height: 0;
+    margin-inline: auto;
+    border-radius: 0;
+  }
+
+  .signup-story {
+    display: none;
+  }
+
+  .signup-form-panel {
+    display: block;
+    width: 100%;
+    padding: 22px clamp(16px, 5vw, 28px) 32px;
+    overflow: visible;
+  }
+
+  .signup-mobile-brand {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 26px;
+  }
+
+  .signup-form-wrap {
+    width: 100%;
+    max-width: 490px;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 540px) {
+  .signup-page,
+  .signup-shell {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .signup-form-panel {
+    padding: 18px 16px 30px;
+  }
+
+  .signup-mobile-brand {
+    margin-bottom: 24px;
+  }
+
+  .signup-form-wrap {
+    width: 100%;
+    max-width: none;
+  }
+
+  .signup-field-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .signup-control,
+  .signup-input,
+  .signup-field-row > .signup-field {
+    width: 100%;
+    min-width: 0;
+  }
+}
